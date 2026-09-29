@@ -22,13 +22,7 @@ export function GarmentPreview({ build, view, catalog = STATIC_CATALOG, classNam
   const color = custom
     ? { hex: build.custom_color!, lightInk: !isLightHex(build.custom_color!) }
     : (catalog.colors.find((c) => c.name === build.color) ?? catalog.colors[0]!);
-  const design = catalog.designs.find((d) => d.name === build.design);
 
-  const showDesign =
-    design &&
-    ((build.placement === "Front" && view === "front") ||
-      (build.placement === "Back" && view === "back") ||
-      build.placement === "Sleeve");
 
   const box = PLACEMENT_BOX[build.placement] ?? PLACEMENT_BOX["Front"]!;
   const hasZip = /zip/i.test(build.closure) && !/no zip/i.test(build.closure) && view === "front";
@@ -72,20 +66,7 @@ export function GarmentPreview({ build, view, catalog = STATIC_CATALOG, classNam
           style={{ height: fullZip ? "56%" : "14%" }}
         />
       )}
-      {showDesign && design && (
-        <img
-          src={design.image}
-          alt={design.name}
-          loading="lazy"
-          width={1024}
-          height={1024}
-          className={cn("absolute object-contain", box)}
-          style={{
-            filter: design.inkable && color.lightInk ? "invert(1) brightness(1.6)" : "none",
-            opacity: 0.92,
-          }}
-        />
-      )}
+
     </div>
   );
 }
