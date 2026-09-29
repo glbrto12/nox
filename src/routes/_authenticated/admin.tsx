@@ -1,0 +1,386 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Bar,
+  BarChart,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { CatalogManager } from "@/components/admin/CatalogManager";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({
+    meta: [
+      { title: "NOX Admin — Requests & insights" },
+      {
+        name: "description",
+        content: "Customer records, hoodie design requests and demand insights for NOX.",
+      },
+      { property: "og:title", content: "NOX Admin — Requests & insights" },
+      {
+        property: "og:description",
+        content: "Customer records, hoodie design requests and demand insights for NOX.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: AdminPage,
+  errorComponent: ({ error }) => (
+    <div className="p-8 text-sm text-muted-foreground" role="alert">
+      {error.message}
+    </div>
+  ),
+});
+
+type Customer = {
+  id: string;
+  name: string;
+  phone: string | null;
+  completed: boolean;
+  created_at: string;
+};
+
+type RequestRow = {
+  id: string;
+  customer_id: string;
+  hoodie_type: string;
+  fit: string;
+  closure: string;
+  pocket: string;
+  hood: string;
+  color: string;
+  design: string;
+  design_category: string;
+  placement: string;
+  size: string;
+  saved_only: boolean;
+  custom_color: string | null;
+  notes: string | null;
+  reference_image_path: string | null;
+  created_at: string;
+};
+
+const CHART_COLORS = [
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
+  "var(--color-chart-6)",
+];
+
+function tally(rows: RequestRow[], key: keyof RequestRow) {
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    const v = String(r[key]);
+    counts.set(v, (counts.get(v) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
+}
+
+function fmt(date: string) {
+  return new Date(date).toLocaleDateString(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function ChartCard({
+  title,
+  data,
+  type = "bar",
+}: {
+  title: string;
+  data: { name: string; value: number }[];
+  type?: "bar" | "pie";
+}) {
+  return (
+    <div className="nox-panel p-4">
+      <p className="nox-eyebrow">{title}</p>
+      <div className="mt-3 h-52">
+        {data.length === 0 ? (
+          <p className="pt-16 text-center text-xs text-muted-foreground">No data yet</p>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            {type === "bar" ? (
+              <BarChart data={data}>
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }}
+                  interval={0}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis hide allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{
+                    background: "var(--color-popover)",
+                    border: "1px solid var(--color-border)",
+                    borderRadius: 8,
+                    fontSize: 12,
+                  }}
+                />
+                <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                  {data.map((_, i) => (
+                    <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            ) : (
+              <PieChart>
+                <Pie data={data} dataKey="value" nameKey="name" innerRadius={42} outerRadius={70}>
+                  {data.map((_, i) => (
+                    <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    background: "var(--color-popover)",
+                    border: "1px solid var(--color-border)",
+                    borderRadius: 8,
+                    fontSize: 12,
+                  }}
+                />
+              </PieChart>
+            )}
+          </ResponsiveContainer>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AdminPage() {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+
+  const customers = useQuery({
+    queryKey: ["customers"],
+    queryFn: async (): Promise<Customer[]> => {
+      const { data, error } = await supabase
+        .from("customers")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as Customer[];
+    },
+  });
+
+  const requests = useQuery({
+    queryKey: ["design_requests"],
+    queryFn: async (): Promise<RequestRow[]> => {
+      const { data, error } = await supabase
+        .from("design_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as RequestRow[];
+    },
+  });
+
+  const toggleCompleted = useMutation({
+    mutationFn: async (c: Customer) => {
+      const { error } = await supabase
+        .from("customers")
+        .update({ completed: !c.completed })
+        .eq("id", c.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["customers"] }),
+  });
+
+  const rows = requests.data ?? [];
+  const names = new Map((customers.data ?? []).map((c) => [c.id, c.name]));
+
+  const error = customers.error ?? requests.error;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6">
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-2xl leading-none tracking-[0.3em]">NOX</p>
+            <p className="text-xs text-muted-foreground">Admin dashboard</p>
+          </div>
+          <Button variant="secondary" onClick={() => navigate({ to: "/" })}>
+            Builder
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={async () => {
+              await supabase.auth.signOut();
+              navigate({ to: "/auth" });
+            }}
+          >
+            Sign out
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        {error && (
+          <p className="nox-panel p-4 text-sm text-muted-foreground" role="alert">
+            You don't have admin access to this data yet.
+          </p>
+        )}
+
+        <CatalogManager />
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ChartCard title="Most requested fit" data={tally(rows, "fit")} />
+          <ChartCard title="Top colors" data={tally(rows, "color")} type="pie" />
+          <ChartCard title="Most selected style" data={tally(rows, "hoodie_type")} />
+          <ChartCard title="Most common size" data={tally(rows, "size")} />
+          <ChartCard
+            title="Popular design theme"
+            data={tally(rows, "design_category")}
+            type="pie"
+          />
+          <ChartCard title="Closure preference" data={tally(rows, "closure")} />
+        </div>
+
+        <section className="nox-panel overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <h2 className="text-lg">Customers</h2>
+            <span className="text-xs text-muted-foreground">
+              {customers.data?.length ?? 0} total
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left">
+                <tr className="border-b border-border">
+                  <th className="px-4 py-2 nox-eyebrow">Name</th>
+                  <th className="px-4 py-2 nox-eyebrow">Phone</th>
+                  <th className="px-4 py-2 nox-eyebrow">Date</th>
+                  <th className="px-4 py-2 nox-eyebrow">Completed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(customers.data ?? []).map((c) => (
+                  <tr key={c.id} className="border-b border-border/60">
+                    <td className="px-4 py-2">{c.name}</td>
+                    <td className="px-4 py-2 text-muted-foreground">{c.phone ?? "—"}</td>
+                    <td className="px-4 py-2 text-muted-foreground">{fmt(c.created_at)}</td>
+                    <td className="px-4 py-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleCompleted.mutate(c)}
+                        className="rounded-full border border-border px-3 py-1 text-xs"
+                      >
+                        {c.completed ? "Completed" : "Mark complete"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="nox-panel overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <h2 className="text-lg">Design requests</h2>
+            <span className="text-xs text-muted-foreground">{rows.length} total</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full whitespace-nowrap text-sm">
+              <thead className="text-left">
+                <tr className="border-b border-border">
+                  {[
+                    "Customer",
+                    "Style",
+                    "Fit",
+                    "Closure",
+                    "Pocket",
+                    "Hood",
+                    "Color",
+                    "Design",
+                    "Placement",
+                    "Size",
+                    "Notes",
+                    "Photo",
+                    "Type",
+                    "Date",
+                  ].map((h) => (
+                    <th key={h} className="px-3 py-2 nox-eyebrow">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-b border-border/60">
+                    <td className="px-3 py-2">{names.get(r.customer_id) ?? "—"}</td>
+                    <td className="px-3 py-2">{r.hoodie_type}</td>
+                    <td className="px-3 py-2">{r.fit}</td>
+                    <td className="px-3 py-2">{r.closure}</td>
+                    <td className="px-3 py-2">{r.pocket}</td>
+                    <td className="px-3 py-2">{r.hood}</td>
+                    <td className="px-3 py-2">
+                      {r.custom_color ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="size-3 rounded-full border border-border"
+                            style={{ backgroundColor: r.custom_color }}
+                          />
+                          {r.custom_color}
+                        </span>
+                      ) : (
+                        r.color
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      {r.design}
+                      <span className="text-muted-foreground"> · {r.design_category}</span>
+                    </td>
+                    <td className="px-3 py-2">{r.placement}</td>
+                    <td className="px-3 py-2">{r.size}</td>
+                    <td className="max-w-64 truncate px-3 py-2 text-muted-foreground" title={r.notes ?? ""}>
+                      {r.notes || "—"}
+                    </td>
+                    <td className="px-3 py-2">
+                      {r.reference_image_path ? (
+                        <button
+                          type="button"
+                          className="text-xs underline"
+                          onClick={async () => {
+                            const { data } = await supabase.storage
+                              .from("references")
+                              .createSignedUrl(r.reference_image_path!, 600);
+                            if (data?.signedUrl) window.open(data.signedUrl, "_blank");
+                          }}
+                        >
+                          View
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {r.saved_only ? "Saved" : "Order request"}
+                    </td>
+                    <td className="px-3 py-2 text-muted-foreground">{fmt(r.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

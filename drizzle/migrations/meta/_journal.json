@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790285430324,
+      "tag": "0000_nox_customers_and_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790285823727,
+      "tag": "0001_claim_first_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790315449232,
+      "tag": "0002_catalog_and_request_extras",
+      "breakpoints": true
+    }
+  ]
+}
