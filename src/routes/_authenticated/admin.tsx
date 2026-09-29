@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import * as XLSX from "xlsx";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Bar,
@@ -11,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -206,6 +208,45 @@ function AdminPage() {
 
   const error = customers.error ?? requests.error;
 
+  const exportToExcel = () => {
+    if (!rows.length) return;
+
+    const formattedData = rows.map((r) => ({
+      "Customer Name": names.get(r.customer_id) ?? "Unknown",
+      "Style": r.hoodie_type,
+      "Fit": r.fit,
+      "Closure": r.closure,
+      "Pocket": r.pocket,
+      "Hood": r.hood,
+      "Color": r.custom_color ? `Custom (${r.custom_color})` : r.color,
+      "Size": r.size,
+      "Notes": r.notes || "",
+      "Type": r.saved_only ? "Saved" : "Order Request",
+      "Date": fmt(r.created_at),
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+    
+    // Set column widths for better formatting
+    worksheet["!cols"] = [
+      { wch: 20 }, // Customer Name
+      { wch: 15 }, // Style
+      { wch: 15 }, // Fit
+      { wch: 15 }, // Closure
+      { wch: 18 }, // Pocket
+      { wch: 15 }, // Hood
+      { wch: 18 }, // Color
+      { wch: 10 }, // Size
+      { wch: 35 }, // Notes
+      { wch: 15 }, // Type
+      { wch: 15 }, // Date
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Design Requests");
+    XLSX.writeFile(workbook, "NOX_Design_Requests.xlsx");
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
@@ -292,8 +333,14 @@ function AdminPage() {
 
         <section className="nox-panel overflow-hidden">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <h2 className="text-lg">Design requests</h2>
-            <span className="text-xs text-muted-foreground">{rows.length} total</span>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg">Design requests</h2>
+              <span className="text-xs text-muted-foreground">{rows.length} total</span>
+            </div>
+            <Button size="sm" variant="secondary" onClick={exportToExcel} className="h-8 gap-1.5 text-xs">
+              <Download className="size-3.5" />
+              Export to Excel
+            </Button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full whitespace-nowrap text-sm">
@@ -307,8 +354,6 @@ function AdminPage() {
                     "Pocket",
                     "Hood",
                     "Color",
-                    "Design",
-                    "Placement",
                     "Size",
                     "Notes",
                     "Photo",
@@ -343,11 +388,6 @@ function AdminPage() {
                         r.color
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      {r.design}
-                      <span className="text-muted-foreground"> · {r.design_category}</span>
-                    </td>
-                    <td className="px-3 py-2">{r.placement}</td>
                     <td className="px-3 py-2">{r.size}</td>
                     <td className="max-w-64 truncate px-3 py-2 text-muted-foreground" title={r.notes ?? ""}>
                       {r.notes || "—"}
