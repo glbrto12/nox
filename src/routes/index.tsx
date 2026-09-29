@@ -14,11 +14,7 @@ import { STATIC_CATALOG, useCatalog } from "@/lib/catalog";
 import {
   CUSTOM_COLOR,
   DEFAULT_BUILD,
-  HOODS,
-  PLACEMENTS,
-  POCKETS,
   type Build,
-  type DesignCategory,
 } from "@/lib/nox-config";
 
 export const Route = createFileRoute("/")({
@@ -143,7 +139,6 @@ function Builder() {
 
   const [build, setBuild] = useState<Build>(DEFAULT_BUILD);
   const [view, setView] = useState<"front" | "back">("front");
-  const [category, setCategory] = useState<DesignCategory>("Minimal");
   const [zoom, setZoom] = useState(false);
   const [submitting, setSubmitting] = useState<null | "save" | "order">(null);
   const [done, setDone] = useState<null | "save" | "order">(null);
@@ -154,11 +149,6 @@ function Builder() {
 
   const set = <K extends keyof Build>(key: K, value: Build[K]) =>
     setBuild((b) => ({ ...b, [key]: value }));
-
-  const categoryDesigns = useMemo(
-    () => catalog.designs.filter((d) => d.category === category),
-    [category, catalog],
-  );
 
   async function startDesigning() {
     const trimmed = name.trim();
@@ -467,62 +457,6 @@ function Builder() {
             </div>
           </div>
 
-          <div className="nox-panel space-y-4 p-5">
-            <h2 className="text-xl">Design library</h2>
-            <div className="flex flex-wrap gap-2">
-              {catalog.categories.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCategory(c)}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
-                    category === c
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-surface-2 text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {categoryDesigns.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => {
-                    set("design", d.name);
-                    set("design_category", d.category);
-                  }}
-                  className={cn(
-                    "rounded-lg border bg-surface-2 p-3 transition-colors",
-                    build.design === d.name
-                      ? "border-primary"
-                      : "border-border hover:border-silver/40",
-                  )}
-                >
-                  <img
-                    src={d.image}
-                    alt={d.name}
-                    loading="lazy"
-                    width={1024}
-                    height={1024}
-                    className={cn("aspect-square w-full object-contain", d.inkable && "invert")}
-                  />
-                  <span className="mt-1 block text-[11px] text-muted-foreground">
-                    {d.name}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <OptionRow
-              label="Placement"
-              options={PLACEMENTS}
-              value={build.placement}
-              onChange={(v) => set("placement", v)}
-            />
-          </div>
 
           <div className="nox-panel space-y-4 p-5">
             <h2 className="text-xl">Size</h2>
@@ -544,8 +478,6 @@ function Builder() {
                 ["Pocket", build.pocket],
                 ["Hood", build.hood],
                 ["Color", build.color === CUSTOM_COLOR ? build.custom_color ?? "Custom" : build.color],
-                ["Design", `${build.design} · ${build.design_category}`],
-                ["Placement", build.placement],
                 ["Size", build.size],
               ].map(([k, v]) => (
                 <div key={k} className="flex min-w-0 flex-col">
