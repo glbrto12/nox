@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import * as XLSX from "xlsx";
+import * as XLSX from "xlsx-js-style";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Bar,
@@ -241,6 +241,36 @@ function AdminPage() {
       { wch: 15 }, // Type
       { wch: 15 }, // Date
     ];
+
+    // Styling configuration
+    const headerStyle = {
+      font: { bold: true, color: { rgb: "FFFFFF" }, sz: 12 },
+      fill: { fgColor: { rgb: "141414" } }, // NOX black
+      alignment: { horizontal: "center", vertical: "center", wrapText: true },
+      border: {
+        top: { style: "thin", color: { rgb: "555555" } },
+        bottom: { style: "thin", color: { rgb: "555555" } },
+        left: { style: "thin", color: { rgb: "555555" } },
+        right: { style: "thin", color: { rgb: "555555" } },
+      },
+    };
+
+    const dataStyle = {
+      font: { sz: 11, color: { rgb: "333333" } },
+      alignment: { horizontal: "center", vertical: "center", wrapText: true },
+      border: {
+        bottom: { style: "thin", color: { rgb: "EEEEEE" } },
+        left: { style: "thin", color: { rgb: "EEEEEE" } },
+        right: { style: "thin", color: { rgb: "EEEEEE" } },
+      },
+    };
+
+    const keys = Object.keys(worksheet);
+    keys.forEach((key) => {
+      if (key.startsWith("!")) return; // Skip special keys like !ref, !cols
+      const isHeader = key.replace(/[a-zA-Z]/g, "") === "1"; // Row 1 is header
+      worksheet[key].s = isHeader ? headerStyle : dataStyle;
+    });
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Design Requests");
