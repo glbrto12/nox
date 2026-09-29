@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -167,6 +167,7 @@ function ChartCard({
 function AdminPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [isExporting, setIsExporting] = useState(false);
 
   const customers = useQuery({
     queryKey: ["customers"],
@@ -204,43 +205,80 @@ function AdminPage() {
   });
 
   const rows = requests.data ?? [];
-  const names = new Map((customers.data ?? []).map((c) => [c.id, c.name]));
+  const customerMap = new Map((customers.data ?? []).map((c) => [c.id, c]));
 
   const error = customers.error ?? requests.error;
 
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
     if (!rows.length) return;
+    setIsExporting(true);
 
-    const formattedData = rows.map((r) => ({
-      "Customer Name": names.get(r.customer_id) ?? "Unknown",
-      "Style": r.hoodie_type,
-      "Fit": r.fit,
-      "Closure": r.closure,
-      "Pocket": r.pocket,
-      "Hood": r.hood,
-      "Color": r.custom_color ? `Custom (${r.custom_color})` : r.color,
-      "Size": r.size,
-      "Notes": r.notes || "",
-      "Type": r.saved_only ? "Saved" : "Order Request",
-      "Date": fmt(r.created_at),
-    }));
+    try {
+      const formattedData = await Promise.all(
+        rows.map(async (r) => {
+          const c = customerMap.get(r.customer_id);
+          
+          let photoLink = "No Photo";
+          if (r.reference_image_path) {
+            const { data } = await supabase.storage
+              .from("references")
+              .createSignedUrl(r.reference_image_path, 60 * 60 * 24 * 7); // 7 days expiry
+            if (data?.signedUrl) {
+              photoLink = data.signedUrl;
+            }
+          }
 
-    const worksheet = XLSX.utils.json_to_sheet(formattedData);
-    
-    // Set column widths for better formatting
-    worksheet["!cols"] = [
-      { wch: 20 }, // Customer Name
-      { wch: 15 }, // Style
-      { wch: 15 }, // Fit
-      { wch: 15 }, // Closure
-      { wch: 18 }, // Pocket
-      { wch: 15 }, // Hood
-      { wch: 18 }, // Color
-      { wch: 10 }, // Size
-      { wch: 35 }, // Notes
-      { wch: 15 }, // Type
-      { wch: 15 }, // Date
-    ];
+          return {
+            "Customer Name": c?.name ?? "Unknown",
+            "Phone Number": c?.phone || "—",
+            "Style": r.hoodie_type,
+            "Fit": r.fit,
+            "Closure": r.closure,
+            "Pocket": r.pocket,
+            "Hood": r.hood,
+            "Color": r.custom_color ? `Custom (${r.custom_color})` : r.color,
+            "Size": r.size,
+            "Notes": r.notes || "",
+            "Photo Link": photoLink,
+            "Type": r.saved_only ? "Saved" : "Order Request",
+            "Date": fmt(r.created_at),
+          };
+        })
+      );
+
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      
+      // Post-process the worksheet to add HYPERLINK formula for photos
+      const range = XLSX.utils.decode_range(worksheet["!ref"]!);
+      for (let R = range.s.r + 1; R <= range.e.r; ++R) {
+        // Photo Link is the 10th column (0-indexed, so J = 10)
+        const cellAddress = XLSX.utils.encode_cell({ c: 10, r: R });
+        const cell = worksheet[cellAddress];
+        if (cell && cell.v && cell.v.toString().startsWith("http")) {
+          worksheet[cellAddress] = {
+            t: "s",
+            v: "View Photo",
+            f: `HYPERLINK("${cell.v}", "View Photo")`,
+          };
+        }
+      }
+
+      // Set column widths for better formatting
+      worksheet["!cols"] = [
+        { wch: 20 }, // Customer Name
+        { wch: 15 }, // Phone Number
+        { wch: 15 }, // Style
+        { wch: 15 }, // Fit
+        { wch: 15 }, // Closure
+        { wch: 18 }, // Pocket
+        { wch: 15 }, // Hood
+        { wch: 18 }, // Color
+        { wch: 10 }, // Size
+        { wch: 35 }, // Notes
+        { wch: 15 }, // Photo Link
+        { wch: 15 }, // Type
+        { wch: 15 }, // Date
+      ];
 
     // Styling configuration
     const headerStyle = {
@@ -275,6 +313,12 @@ function AdminPage() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Design Requests");
     XLSX.writeFile(workbook, "NOX_Design_Requests.xlsx");
+    
+    } catch (err) {
+      console.error("Export error:", err);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -367,9 +411,9 @@ function AdminPage() {
               <h2 className="text-lg">Design requests</h2>
               <span className="text-xs text-muted-foreground">{rows.length} total</span>
             </div>
-            <Button size="sm" variant="secondary" onClick={exportToExcel} className="h-8 gap-1.5 text-xs">
-              <Download className="size-3.5" />
-              Export to Excel
+            <Button size="sm" variant="secondary" onClick={exportToExcel} disabled={isExporting} className="h-8 gap-1.5 text-xs">
+              {isExporting ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+              {isExporting ? "Exporting..." : "Export to Excel"}
             </Button>
           </div>
           <div className="overflow-x-auto">
@@ -399,7 +443,7 @@ function AdminPage() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-b border-border/60">
-                    <td className="px-3 py-2">{names.get(r.customer_id) ?? "—"}</td>
+                    <td className="px-3 py-2">{customerMap.get(r.customer_id)?.name ?? "—"}</td>
                     <td className="px-3 py-2">{r.hoodie_type}</td>
                     <td className="px-3 py-2">{r.fit}</td>
                     <td className="px-3 py-2">{r.closure}</td>
