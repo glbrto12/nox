@@ -485,7 +485,7 @@ function Builder() {
             />
             {catalog.fits.find(f => f.name === build.fit)?.image && (
               <div className="mt-2 flex flex-col items-center rounded-md border border-border bg-surface-2 p-3">
-                <img src={catalog.fits.find(f => f.name === build.fit)!.image!} alt={build.fit} className="h-32 w-auto object-contain mix-blend-multiply" />
+                <img src={catalog.fits.find(f => f.name === build.fit)!.image!} alt={build.fit} className="h-32 w-auto object-contain" />
                 <span className="mt-2 text-[10px] text-muted-foreground uppercase tracking-wider">{build.fit} Example</span>
               </div>
             )}
