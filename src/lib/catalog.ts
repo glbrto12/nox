@@ -85,9 +85,11 @@ export function useCatalog() {
       const rows = await fetchCatalogRows();
       const urls = await signPaths(rows.flatMap((r) => [r.image_url ?? "", r.back_image_url ?? ""]));
       const u = (p: string | null) => (p ? urls.get(p) ?? "" : "");
-      const of = (k: CatalogKind) => rows.filter((r) => r.kind === k);
+      const of = (k: CatalogKind) => rows.filter((r) => r.kind === k && r.name !== "HIDE_ALL");
+      const isHidden = (k: CatalogKind) => rows.some((r) => r.kind === k && r.name === "HIDE_ALL");
+
       return {
-        garments: [
+        garments: isHidden("garment") ? [] : [
           ...STATIC_CATALOG.garments,
           ...of("garment").map((r) => ({
             key: r.name,
@@ -95,7 +97,7 @@ export function useCatalog() {
             back: u(r.back_image_url) || u(r.image_url),
           })),
         ],
-        designs: [
+        designs: isHidden("design") ? [] : [
           ...STATIC_CATALOG.designs,
           ...of("design").map((r) => ({
             id: r.id,
@@ -104,7 +106,7 @@ export function useCatalog() {
             image: u(r.image_url),
           })),
         ],
-        colors: [
+        colors: isHidden("color") ? [] : [
           ...STATIC_CATALOG.colors,
           ...of("color").map((r) => ({
             name: r.name,
@@ -112,23 +114,23 @@ export function useCatalog() {
             lightInk: !isLightHex(r.hex ?? "#000000"),
           })),
         ],
-        fits: [
+        fits: isHidden("fit") ? [] : [
           ...STATIC_CATALOG.fits,
           ...of("fit").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
         ],
-        closures: [
+        closures: isHidden("closure") ? [] : [
           ...STATIC_CATALOG.closures,
           ...of("closure").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
         ],
-        pockets: [
+        pockets: isHidden("pocket") ? [] : [
           ...STATIC_CATALOG.pockets,
           ...of("pocket").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
         ],
-        hoods: [
+        hoods: isHidden("hood") ? [] : [
           ...STATIC_CATALOG.hoods,
           ...of("hood").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
         ],
-        sizes: [...STATIC_CATALOG.sizes, ...of("size").map((r) => r.name)],
+        sizes: isHidden("size") ? [] : [...STATIC_CATALOG.sizes, ...of("size").map((r) => r.name)],
         categories: [...STATIC_CATALOG.categories, ...of("category").map((r) => r.name)],
       };
     },

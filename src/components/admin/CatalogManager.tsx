@@ -147,6 +147,35 @@ export function CatalogManager() {
         ))}
       </div>
 
+      <div className="flex items-center gap-3 rounded-md border border-border bg-surface-2 p-3">
+        <div className="flex-1">
+          <p className="text-sm font-medium">Show this menu on website</p>
+          <p className="text-xs text-muted-foreground">If disabled, the entire {TABS.find(t => t.kind === tab)?.label} section will be hidden from customers.</p>
+        </div>
+        <button
+          onClick={async () => {
+            const row = rows.data?.rows.find((r) => r.kind === tab && r.name === "HIDE_ALL");
+            if (row) {
+              await supabase.from("catalog_items").delete().eq("id", row.id);
+            } else {
+              await supabase.from("catalog_items").insert({ kind: tab, name: "HIDE_ALL", active: true });
+            }
+            refresh();
+          }}
+          className={cn(
+            "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors",
+            !rows.data?.rows.find((r) => r.kind === tab && r.name === "HIDE_ALL") ? "bg-primary" : "bg-muted"
+          )}
+        >
+          <span
+            className={cn(
+              "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out",
+              !rows.data?.rows.find((r) => r.kind === tab && r.name === "HIDE_ALL") ? "translate-x-4" : "translate-x-0"
+            )}
+          />
+        </button>
+      </div>
+
       <div key={formKey} className="grid gap-4 rounded-lg border border-border p-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="cat-name">Name</Label>
