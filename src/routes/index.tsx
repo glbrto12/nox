@@ -171,6 +171,9 @@ const TRANSLATIONS = {
     orderSent: "Order request sent — we'll reach out shortly.",
     front: "front",
     back: "back",
+    weight: "Weight (kg)",
+    height: "Height (cm)",
+    suggestSize: "Suggested size:",
   },
   ar: {
     welcome: "مرحباً",
@@ -212,6 +215,9 @@ const TRANSLATIONS = {
     orderSent: "تم إرسال طلبك — سنتواصل معك قريباً.",
     front: "أمام",
     back: "خلف",
+    weight: "الوزن (كجم)",
+    height: "الطول (سم)",
+    suggestSize: "المقاس المناسب لك تقريباً:",
   },
 };
 
@@ -234,6 +240,22 @@ function Builder() {
   const [zoom, setZoom] = useState(false);
   const [submitting, setSubmitting] = useState<null | "save" | "order">(null);
   const [done, setDone] = useState<null | "save" | "order">(null);
+
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
+
+  const suggested = useMemo(() => {
+    const h = parseInt(height);
+    const w = parseInt(weight);
+    if (!h || !w || isNaN(h) || isNaN(w)) return null;
+
+    if (w >= 105 || h >= 195) return "XXL";
+    if (w >= 90 || h >= 188) return "XL";
+    if (w >= 80 || h >= 180) return "L";
+    if (w >= 70 || h >= 173) return "M";
+    if (w >= 60 || h >= 165) return "S";
+    return "XS";
+  }, [height, weight]);
 
   const t = TRANSLATIONS[lang];
 
@@ -575,6 +597,44 @@ function Builder() {
 
           <div className="nox-panel space-y-4 p-5">
             <h2 className="text-xl">{t.size}</h2>
+            <div className="grid grid-cols-2 gap-4 rounded-md border border-border bg-surface-2 p-4">
+              <div className="space-y-2">
+                <Label htmlFor="height">{t.height}</Label>
+                <Input
+                  id="height"
+                  type="number"
+                  placeholder="175"
+                  value={height}
+                  onChange={(e) => setHeight(e.target.value)}
+                  className="bg-background"
+                  dir={lang === "ar" ? "rtl" : "ltr"}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="weight">{t.weight}</Label>
+                <Input
+                  id="weight"
+                  type="number"
+                  placeholder="70"
+                  value={weight}
+                  onChange={(e) => setWeight(e.target.value)}
+                  className="bg-background"
+                  dir={lang === "ar" ? "rtl" : "ltr"}
+                />
+              </div>
+              {suggested && (
+                <div className="col-span-2 pt-2 text-center text-sm">
+                  <span className="text-muted-foreground">{t.suggestSize} </span>
+                  <button 
+                    onClick={() => set("size", suggested)}
+                    className="font-bold text-primary underline decoration-primary/50 underline-offset-4 hover:decoration-primary"
+                  >
+                    {suggested}
+                  </button>
+                </div>
+              )}
+            </div>
+
             <OptionRow
               label={t.selectSize}
               options={catalog.sizes as any}
