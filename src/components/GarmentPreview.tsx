@@ -10,7 +10,14 @@ type Props = {
 };
 
 export function GarmentPreview({ build, view, catalog = STATIC_CATALOG, className }: Props) {
-  const garment = catalog.garments.find((g) => g.key === build.hoodie_type) ?? catalog.garments[0]!;
+  const garment = catalog.garments.find((g) => g.key === build.hoodie_type) ?? catalog.garments[0];
+  if (!garment) {
+    return (
+      <div className={cn("relative aspect-square w-full select-none flex items-center justify-center bg-surface-2 rounded-lg border border-border border-dashed", className)}>
+        <p className="text-muted-foreground text-sm">No garment selected</p>
+      </div>
+    );
+  }
   const src = view === "front" ? garment.front : garment.back;
 
   return (
