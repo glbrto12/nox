@@ -174,6 +174,9 @@ const TRANSLATIONS = {
     weight: "Weight (kg)",
     height: "Height (cm)",
     suggestSize: "Suggested size:",
+    gender: "Gender",
+    male: "Male",
+    female: "Female",
   },
   ar: {
     welcome: "مرحباً",
@@ -218,6 +221,9 @@ const TRANSLATIONS = {
     weight: "الوزن (كجم)",
     height: "الطول (سم)",
     suggestSize: "المقاس المناسب لك تقريباً:",
+    gender: "النوع",
+    male: "ولد",
+    female: "بنت",
   },
 };
 
@@ -243,19 +249,49 @@ function Builder() {
 
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
+  const [gender, setGender] = useState<"male" | "female">("male");
 
   const suggested = useMemo(() => {
     const h = parseInt(height);
     const w = parseInt(weight);
     if (!h || !w || isNaN(h) || isNaN(w)) return null;
 
-    if (w >= 105 || h >= 195) return "XXL";
-    if (w >= 90 || h >= 188) return "XL";
-    if (w >= 80 || h >= 180) return "L";
-    if (w >= 70 || h >= 173) return "M";
-    if (w >= 60 || h >= 165) return "S";
-    return "XS";
-  }, [height, weight]);
+    let idxH = 0;
+    let idxW = 0;
+
+    if (gender === "male") {
+      if (h < 165) idxH = 0;
+      else if (h < 172) idxH = 1;
+      else if (h < 180) idxH = 2;
+      else if (h < 186) idxH = 3;
+      else if (h < 192) idxH = 4;
+      else idxH = 5;
+
+      if (w < 60) idxW = 0;
+      else if (w < 70) idxW = 1;
+      else if (w < 80) idxW = 2;
+      else if (w < 90) idxW = 3;
+      else if (w < 100) idxW = 4;
+      else idxW = 5;
+    } else {
+      if (h < 155) idxH = 0;
+      else if (h < 162) idxH = 1;
+      else if (h < 168) idxH = 2;
+      else if (h < 174) idxH = 3;
+      else if (h < 180) idxH = 4;
+      else idxH = 5;
+
+      if (w < 50) idxW = 0;
+      else if (w < 60) idxW = 1;
+      else if (w < 70) idxW = 2;
+      else if (w < 80) idxW = 3;
+      else if (w < 90) idxW = 4;
+      else idxW = 5;
+    }
+
+    const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+    return sizes[Math.max(idxH, idxW)] ?? "L";
+  }, [height, weight, gender]);
 
   const t = TRANSLATIONS[lang];
 
@@ -598,6 +634,32 @@ function Builder() {
           <div className="nox-panel space-y-4 p-5">
             <h2 className="text-xl">{t.size}</h2>
             <div className="grid grid-cols-2 gap-4 rounded-md border border-border bg-surface-2 p-4">
+              <div className="col-span-2 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGender("male")}
+                  className={cn(
+                    "flex-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                    gender === "male"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {t.male}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGender("female")}
+                  className={cn(
+                    "flex-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                    gender === "female"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {t.female}
+                </button>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="height">{t.height}</Label>
                 <Input
