@@ -237,31 +237,8 @@ function Builder() {
   const [showIntro, setShowIntro] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        setCustomer({
-          id: session.user.id,
-          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || "User"
-        });
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setCustomer({
-          id: session.user.id,
-          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || "User"
-        });
-      } else {
-        setCustomer(null);
-      }
-    });
-
     const timer = setTimeout(() => setShowIntro(false), 2500);
-    return () => {
-      subscription.unsubscribe();
-      clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   }, []);
 
   const [build, setBuild] = useState<Build>(DEFAULT_BUILD);
@@ -326,8 +303,32 @@ function Builder() {
     setBuild((b) => ({ ...b, [key]: value }));
 
   async function startDesigning() {
-    // Navigating to the new login flow instead of local stub
-    window.location.href = "/login";
+    const trimmed = name.trim();
+    if (trimmed.length < 2) {
+      toast.error(t.enterNameErr);
+      return;
+    }
+    setSaving(true);
+    const id = crypto.randomUUID();
+    
+    try {
+      const { error } = await supabase
+        .from("customers")
+        .insert({ id, name: trimmed, phone: phone.trim() || null });
+        
+        if (error) {
+          setSaving(false);
+          toast.error(t.saveErr);
+          return;
+        }
+      } catch (e: any) {
+        console.warn("Supabase not configured or request failed:", e.message);
+        toast.error(t.noDb);
+      }
+    
+    setSaving(false);
+    setCustomer({ id, name: trimmed });
+    setGateOpen(false);
   }
 
   async function submit(kind: "save" | "order") {
@@ -336,12 +337,6 @@ function Builder() {
     let reference_image_path: string | null = null;
     
     try {
-      // Ensure customer exists in public.customers to satisfy foreign key
-      await supabase.from("customers").upsert(
-        { id: customer.id, name: customer.name },
-        { onConflict: "id" }
-      ).catch(() => {}); // ignore error if it fails or RLS blocks it, we might already have it
-
       if (refFile) {
         if (refFile.size > 10 * 1024 * 1024) {
           setSubmitting(null);
@@ -418,17 +413,37 @@ function Builder() {
               {t.createSub}
             </p>
           </div>
-          <div className="space-y-4 pt-4 text-center">
-            <p className="text-sm text-muted-foreground mb-4">
-              للاستمرار وحفظ تصميمك، يجب تسجيل الدخول أو إنشاء حساب جديد.
-            </p>
+          <div className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">{t.fullName}</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={120}
+                placeholder="Alex Tan"
+                className="bg-surface-2"
+                dir={lang === "ar" ? "rtl" : "ltr"}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">{t.phone}</Label>
+              <Input
+                id="phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                maxLength={30}
+                placeholder="+20 100 000 0000"
+                className="bg-surface-2"
+                dir={lang === "ar" ? "rtl" : "ltr"}
+              />
+            </div>
           </div>
           <DialogFooter className="pt-2">
-            <Link to="/login" className="w-full">
-              <Button className="w-full">
-                تسجيل الدخول / إنشاء حساب
-              </Button>
-            </Link>
+            <Button onClick={startDesigning} disabled={saving} className="w-full">
+              {saving && <Loader2 className="animate-spin" />}
+              {t.startDesigning}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -446,22 +461,12 @@ function Builder() {
               {customer ? `${t.designingFor} ${customer.name}` : t.assistant}
             </p>
           </div>
-          <div className="flex gap-4">
-            <button
-              onClick={() => setLang(lang === "en" ? "ar" : "en")}
-              className="shrink-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t.langSwitch}
-            </button>
-            {customer && (
-              <button
-                onClick={() => supabase.auth.signOut()}
-                className="shrink-0 text-xs text-destructive transition-colors hover:text-destructive/80"
-              >
-                {lang === "ar" ? "تسجيل خروج" : "Sign out"}
-              </button>
-            )}
-          </div>
+          <button
+            onClick={() => setLang(lang === "en" ? "ar" : "en")}
+            className="shrink-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t.langSwitch}
+          </button>
         </div>
       </header>
 
