@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Maximize2, RotateCcw, Check, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 
@@ -46,7 +46,7 @@ function OptionRow<T extends string>({
   onChange,
 }: {
   label: string;
-  options: readonly T[];
+  options: readonly T[] | T[];
   value: T;
   onChange: (v: T) => void;
 }) {
@@ -130,18 +130,112 @@ function ImageOptionRow<T extends string>({
   );
 }
 
+const TRANSLATIONS = {
+  en: {
+    welcome: "Welcome",
+    createTitle: "Create Your NOX Hoodie",
+    createSub: "Tell us who we're designing for, then start building your piece.",
+    fullName: "Full name",
+    phone: "Phone number (optional)",
+    startDesigning: "Start Designing",
+    designingFor: "Designing for",
+    assistant: "Hoodie design assistant",
+    langSwitch: "عربي",
+    silhouette: "Silhouette",
+    style: "Style",
+    fit: "Fit",
+    closure: "Closure",
+    pocket: "Pocket",
+    hood: "Hood",
+    colorway: "Colorway",
+    custom: "Custom",
+    size: "Size",
+    selectSize: "Select size",
+    yourPiece: "Your piece",
+    notes: "Notes (optional)",
+    notesPlaceholder: "Names on the sleeve, print size, anything we should know…",
+    refPhoto: "Reference photo (optional)",
+    refDesc: "Have a hoodie you love? Upload a photo and we'll use it as a reference.",
+    saveDesign: "Save Design",
+    requestOrder: "Request Order",
+    successOrder: "Your request is with the NOX team. They'll contact you to confirm details.",
+    successSave: "Saved. You can keep refining and request the order whenever you're ready.",
+    enterNameErr: "Please enter your full name.",
+    saveErr: "We couldn't save your details. Please try again.",
+    noDb: "Database not connected. Continuing in preview mode.",
+    fileBig: "The photo must be under 10 MB.",
+    uploadErr: "We couldn't upload your photo. Please try again.",
+    submitErr: "Something went wrong. Please try again.",
+    previewMode: "Preview mode: Your request was simulated (no database connected).",
+    designSaved: "Design saved.",
+    orderSent: "Order request sent — we'll reach out shortly.",
+    front: "front",
+    back: "back",
+  },
+  ar: {
+    welcome: "مرحباً",
+    createTitle: "صمم هودي نوكس الخاص بك",
+    createSub: "قل لنا بتصمم لمين، وابدأ في بناء قطعتك.",
+    fullName: "الاسم بالكامل",
+    phone: "رقم الهاتف (اختياري)",
+    startDesigning: "ابدأ التصميم",
+    designingFor: "تصميم لـ",
+    assistant: "مساعد تصميم الهودي",
+    langSwitch: "English",
+    silhouette: "الشكل الأساسي",
+    style: "الموديل",
+    fit: "القصة (Fit)",
+    closure: "السوستة",
+    pocket: "الجيب",
+    hood: "الزعبوط (غطاء الرأس)",
+    colorway: "الألوان",
+    custom: "مخصص",
+    size: "المقاس",
+    selectSize: "اختر المقاس",
+    yourPiece: "قطعتك",
+    notes: "ملاحظات (اختياري)",
+    notesPlaceholder: "أسماء على الكم، مقاس الطباعة، أي شيء يجب أن نعرفه...",
+    refPhoto: "صورة مرجعية (اختياري)",
+    refDesc: "عندك هودي عاجبك؟ ارفع صورته وهنستخدمه كمرجع.",
+    saveDesign: "حفظ التصميم",
+    requestOrder: "اطلب الآن",
+    successOrder: "طلبك مع فريق نوكس. هنتواصل معاك لتأكيد التفاصيل.",
+    successSave: "تم الحفظ. تقدر تكمل تعديل وتطلب وقت ما تحب.",
+    enterNameErr: "برجاء إدخال اسمك بالكامل.",
+    saveErr: "لم نتمكن من حفظ بياناتك. حاول مرة أخرى.",
+    noDb: "قاعدة البيانات غير متصلة. سيتم المتابعة في وضع المعاينة.",
+    fileBig: "يجب أن تكون الصورة أقل من 10 ميجا.",
+    uploadErr: "لم نتمكن من رفع الصورة. حاول مرة أخرى.",
+    submitErr: "حدث خطأ ما. حاول مرة أخرى.",
+    previewMode: "وضع المعاينة: تم محاكاة طلبك (لا يوجد اتصال بقاعدة البيانات).",
+    designSaved: "تم حفظ التصميم.",
+    orderSent: "تم إرسال طلبك — سنتواصل معك قريباً.",
+    front: "أمام",
+    back: "خلف",
+  },
+};
+
 function Builder() {
   const [customer, setCustomer] = useState<{ id: string; name: string } | null>(null);
   const [gateOpen, setGateOpen] = useState(true);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
+  const [lang, setLang] = useState<"en" | "ar">("en");
+  const [showIntro, setShowIntro] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowIntro(false), 2500);
+    return () => clearTimeout(timer);
+  }, []);
 
   const [build, setBuild] = useState<Build>(DEFAULT_BUILD);
   const [view, setView] = useState<"front" | "back">("front");
   const [zoom, setZoom] = useState(false);
   const [submitting, setSubmitting] = useState<null | "save" | "order">(null);
   const [done, setDone] = useState<null | "save" | "order">(null);
+
+  const t = TRANSLATIONS[lang];
 
   const catalog = useCatalog().data ?? STATIC_CATALOG;
   const [notes, setNotes] = useState("");
@@ -153,7 +247,7 @@ function Builder() {
   async function startDesigning() {
     const trimmed = name.trim();
     if (trimmed.length < 2) {
-      toast.error("Please enter your full name.");
+      toast.error(t.enterNameErr);
       return;
     }
     setSaving(true);
@@ -164,15 +258,15 @@ function Builder() {
         .from("customers")
         .insert({ id, name: trimmed, phone: phone.trim() || null });
         
-      if (error) {
-        setSaving(false);
-        toast.error("We couldn't save your details. Please try again.");
-        return;
+        if (error) {
+          setSaving(false);
+          toast.error(t.saveErr);
+          return;
+        }
+      } catch (e: any) {
+        console.warn("Supabase not configured or request failed:", e.message);
+        toast.error(t.noDb);
       }
-    } catch (e: any) {
-      console.warn("Supabase not configured or request failed:", e.message);
-      toast.error("Database not connected. Continuing in preview mode.");
-    }
     
     setSaving(false);
     setCustomer({ id, name: trimmed });
@@ -188,7 +282,7 @@ function Builder() {
       if (refFile) {
         if (refFile.size > 10 * 1024 * 1024) {
           setSubmitting(null);
-          toast.error("The photo must be under 10 MB.");
+          toast.error(t.fileBig);
           return;
         }
         const ext = refFile.name.split(".").pop() ?? "jpg";
@@ -198,7 +292,7 @@ function Builder() {
           .upload(reference_image_path, refFile, { contentType: refFile.type });
         if (up.error) {
           setSubmitting(null);
-          toast.error("We couldn't upload your photo. Please try again.");
+          toast.error(t.uploadErr);
           return;
         }
       }
@@ -223,38 +317,47 @@ function Builder() {
       
       if (error) {
         setSubmitting(null);
-        toast.error("Something went wrong. Please try again.");
+        toast.error(t.submitErr);
         return;
       }
     } catch (e: any) {
       console.warn("Supabase not configured or request failed:", e.message);
-      toast.error("Preview mode: Your request was simulated (no database connected).");
+      toast.error(t.previewMode);
     }
     
     setSubmitting(null);
     setDone(kind);
     toast.success(
-      kind === "save" ? "Design saved." : "Order request sent — we'll reach out shortly.",
+      kind === "save" ? t.designSaved : t.orderSent,
     );
   }
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Intro Animation */}
+      {showIntro && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background text-foreground transition-opacity duration-1000">
+          <h1 className="animate-pulse text-4xl font-light tracking-widest">{t.welcome}</h1>
+          <p className="mt-4 font-display text-2xl tracking-[0.3em] opacity-80">NOX</p>
+        </div>
+      )}
+
       {/* Customer gate */}
-      <Dialog open={gateOpen && !customer}>
+      <Dialog open={gateOpen && !customer && !showIntro}>
         <DialogContent
           className="max-w-md border-border bg-surface shadow-panel"
+          dir={lang === "ar" ? "rtl" : "ltr"}
         >
           <div className="space-y-1 text-center">
             <p className="nox-eyebrow">NOX Atelier</p>
-            <h2 className="text-3xl">Create Your NOX Hoodie</h2>
+            <h2 className="text-3xl">{t.createTitle}</h2>
             <p className="pt-1 text-sm text-muted-foreground">
-              Tell us who we're designing for, then start building your piece.
+              {t.createSub}
             </p>
           </div>
           <div className="space-y-4 pt-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full name</Label>
+              <Label htmlFor="name">{t.fullName}</Label>
               <Input
                 id="name"
                 value={name}
@@ -262,10 +365,11 @@ function Builder() {
                 maxLength={120}
                 placeholder="Alex Tan"
                 className="bg-surface-2"
+                dir={lang === "ar" ? "rtl" : "ltr"}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone number (optional)</Label>
+              <Label htmlFor="phone">{t.phone}</Label>
               <Input
                 id="phone"
                 value={phone}
@@ -273,37 +377,42 @@ function Builder() {
                 maxLength={30}
                 placeholder="+20 100 000 0000"
                 className="bg-surface-2"
+                dir={lang === "ar" ? "rtl" : "ltr"}
               />
             </div>
           </div>
           <DialogFooter className="pt-2">
             <Button onClick={startDesigning} disabled={saving} className="w-full">
               {saving && <Loader2 className="animate-spin" />}
-              Start Designing
+              {t.startDesigning}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6" dir={lang === "ar" ? "rtl" : "ltr"}>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-2xl leading-none tracking-[0.3em]">NOX</p>
+            <p 
+              className="font-display text-2xl leading-none tracking-[0.3em] cursor-pointer" 
+              onDoubleClick={() => window.location.href = '/auth'}
+            >
+              NOX
+            </p>
             <p className="truncate text-xs text-muted-foreground">
-              {customer ? `Designing for ${customer.name}` : "Hoodie design assistant"}
+              {customer ? `${t.designingFor} ${customer.name}` : t.assistant}
             </p>
           </div>
-          <Link
-            to="/auth"
+          <button
+            onClick={() => setLang(lang === "en" ? "ar" : "en")}
             className="shrink-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
-            <Lock className="mr-1 inline size-3" />
-            Admin
-          </Link>
+            {t.langSwitch}
+          </button>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_1fr]" dir={lang === "ar" ? "rtl" : "ltr"}>
         {/* Stage */}
         <section className="lg:sticky lg:top-24 lg:self-start">
           <div className="nox-panel nox-stage overflow-hidden p-4">
@@ -321,7 +430,7 @@ function Builder() {
                         : "text-muted-foreground",
                     )}
                   >
-                    {v}
+                    {t[v]}
                   </button>
                 ))}
               </div>
@@ -361,41 +470,47 @@ function Builder() {
         {/* Controls */}
         <section className="space-y-4">
           <div className="nox-panel space-y-5 p-5">
-            <h2 className="text-xl">Silhouette</h2>
-            <ImageOptionRow
-              label="Style"
-              options={catalog.garments.map((g) => ({ name: g.key, image: g.front }))}
+            <h2 className="text-xl">{t.silhouette}</h2>
+            <OptionRow
+              label={t.style}
+              options={catalog.garments.map(g => g.key as any)}
               value={build.hoodie_type}
               onChange={(v) => set("hoodie_type", v)}
             />
-            <ImageOptionRow
-              label="Fit"
-              options={catalog.fits}
+            <OptionRow
+              label={t.fit}
+              options={catalog.fits.map(f => f.name as any)}
               value={build.fit}
               onChange={(v) => set("fit", v)}
             />
-            <ImageOptionRow
-              label="Closure"
-              options={catalog.closures}
+            {catalog.fits.find(f => f.name === build.fit)?.image && (
+              <div className="mt-2 flex flex-col items-center rounded-md border border-border bg-surface-2 p-3">
+                <img src={catalog.fits.find(f => f.name === build.fit)!.image!} alt={build.fit} className="h-32 w-auto object-contain mix-blend-multiply" />
+                <span className="mt-2 text-[10px] text-muted-foreground uppercase tracking-wider">{build.fit} Example</span>
+              </div>
+            )}
+            <OptionRow
+              label={t.closure}
+              options={catalog.closures.map(c => c.name as any)}
               value={build.closure}
               onChange={(v) => set("closure", v)}
             />
-            <ImageOptionRow
-              label="Pocket"
-              options={catalog.pockets}
+            <OptionRow
+              label={t.pocket}
+              options={catalog.pockets.map(p => p.name as any)}
               value={build.pocket}
               onChange={(v) => set("pocket", v)}
             />
-            <ImageOptionRow
-              label="Hood"
-              options={catalog.hoods}
+            <OptionRow
+              label={t.hood}
+              options={catalog.hoods.map(h => h.name as any)}
               value={build.hood}
               onChange={(v) => set("hood", v)}
             />
           </div>
 
           <div className="nox-panel space-y-4 p-5">
-            <h2 className="text-xl">Colorway</h2>
+            <h2 className="text-xl">{t.colorway}</h2>
             <div className="flex flex-wrap gap-3">
               {catalog.colors.map((c) => (
                 <button
@@ -451,7 +566,7 @@ function Builder() {
                     build.color === CUSTOM_COLOR ? "text-foreground" : "text-muted-foreground",
                   )}
                 >
-                  Custom
+                  {t.custom}
                 </span>
               </label>
             </div>
@@ -459,46 +574,46 @@ function Builder() {
 
 
           <div className="nox-panel space-y-4 p-5">
-            <h2 className="text-xl">Size</h2>
+            <h2 className="text-xl">{t.size}</h2>
             <OptionRow
-              label="Select size"
-              options={catalog.sizes}
+              label={t.selectSize}
+              options={catalog.sizes as any}
               value={build.size}
               onChange={(v) => set("size", v)}
             />
           </div>
 
           <div className="nox-panel space-y-4 p-5">
-            <h2 className="text-xl">Your piece</h2>
+            <h2 className="text-xl">{t.yourPiece}</h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {[
-                ["Style", build.hoodie_type],
-                ["Fit", build.fit],
-                ["Closure", build.closure],
-                ["Pocket", build.pocket],
-                ["Hood", build.hood],
-                ["Color", build.color === CUSTOM_COLOR ? build.custom_color ?? "Custom" : build.color],
-                ["Size", build.size],
+                [t.style, build.hoodie_type],
+                [t.fit, build.fit],
+                [t.closure, build.closure],
+                [t.pocket, build.pocket],
+                [t.hood, build.hood],
+                [t.colorway, build.color === CUSTOM_COLOR ? build.custom_color ?? t.custom : build.color],
+                [t.size, build.size],
               ].map(([k, v]) => (
-                <div key={k} className="flex min-w-0 flex-col">
-                  <dt className="nox-eyebrow">{k}</dt>
-                  <dd className="truncate text-foreground">{v}</dd>
+                <div key={k as string} className="flex min-w-0 flex-col">
+                  <dt className="nox-eyebrow">{k as string}</dt>
+                  <dd className="truncate text-foreground">{v as string}</dd>
                 </div>
               ))}
             </dl>
             <div className="space-y-2">
-              <Label htmlFor="notes">Notes (optional)</Label>
+              <Label htmlFor="notes">{t.notes}</Label>
               <textarea
                 id="notes"
                 value={notes}
                 maxLength={1000}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Names on the sleeve, print size, anything we should know…"
+                placeholder={t.notesPlaceholder}
                 className="min-h-20 w-full rounded-md border border-input bg-surface-2 px-3 py-2 text-sm"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ref">Reference photo (optional)</Label>
+              <Label htmlFor="ref">{t.refPhoto}</Label>
               <Input
                 id="ref"
                 type="file"
@@ -507,7 +622,7 @@ function Builder() {
                 className="bg-surface-2"
               />
               <p className="text-xs text-muted-foreground">
-                Have a hoodie you love? Upload a photo and we'll use it as a reference.
+                {t.refDesc}
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -518,7 +633,7 @@ function Builder() {
                 onClick={() => submit("save")}
               >
                 {submitting === "save" ? <Loader2 className="animate-spin" /> : null}
-                Save Design
+                {t.saveDesign}
               </Button>
               <Button
                 className="flex-1"
@@ -530,14 +645,14 @@ function Builder() {
                 ) : done === "order" ? (
                   <Check />
                 ) : null}
-                Request Order
+                {t.requestOrder}
               </Button>
             </div>
             {done && (
               <p className="text-xs text-muted-foreground">
                 {done === "order"
-                  ? "Your request is with the NOX team. They'll contact you to confirm details."
-                  : "Saved. You can keep refining and request the order whenever you're ready."}
+                  ? t.successOrder
+                  : t.successSave}
               </p>
             )}
           </div>
