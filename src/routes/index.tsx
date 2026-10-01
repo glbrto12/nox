@@ -136,7 +136,7 @@ const TRANSLATIONS = {
     createTitle: "Create Your NOX Hoodie",
     createSub: "Tell us who we're designing for, then start building your piece.",
     fullName: "Full name",
-    phone: "Phone number (optional)",
+    phone: "Phone number",
     startDesigning: "Start Designing",
     designingFor: "Designing for",
     assistant: "Hoodie design assistant",
@@ -161,6 +161,7 @@ const TRANSLATIONS = {
     successOrder: "Your request is with the NOX team. They'll contact you to confirm details.",
     successSave: "Saved. You can keep refining and request the order whenever you're ready.",
     enterNameErr: "Please enter your full name.",
+    enterPhoneErr: "Please enter a valid phone number.",
     saveErr: "We couldn't save your details. Please try again.",
     noDb: "Database not connected. Continuing in preview mode.",
     fileBig: "The photo must be under 10 MB.",
@@ -183,7 +184,7 @@ const TRANSLATIONS = {
     createTitle: "صمم هودي نوكس الخاص بك",
     createSub: "قل لنا بتصمم لمين، وابدأ في بناء قطعتك.",
     fullName: "الاسم بالكامل",
-    phone: "رقم الهاتف (اختياري)",
+    phone: "رقم الهاتف",
     startDesigning: "ابدأ التصميم",
     designingFor: "تصميم لـ",
     assistant: "مساعد تصميم الهودي",
@@ -208,6 +209,7 @@ const TRANSLATIONS = {
     successOrder: "طلبك مع فريق نوكس. هنتواصل معاك لتأكيد التفاصيل.",
     successSave: "تم الحفظ. تقدر تكمل تعديل وتطلب وقت ما تحب.",
     enterNameErr: "برجاء إدخال اسمك بالكامل.",
+    enterPhoneErr: "برجاء إدخال رقم هاتف صحيح.",
     saveErr: "لم نتمكن من حفظ بياناتك. حاول مرة أخرى.",
     noDb: "قاعدة البيانات غير متصلة. سيتم المتابعة في وضع المعاينة.",
     fileBig: "يجب أن تكون الصورة أقل من 10 ميجا.",
@@ -303,18 +305,26 @@ function Builder() {
     setBuild((b) => ({ ...b, [key]: value }));
 
   async function startDesigning() {
-    const trimmed = name.trim();
-    if (trimmed.length < 2) {
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2) {
       toast.error(t.enterNameErr);
       return;
     }
+    
+    const trimmedPhone = phone.trim();
+    const phoneRegex = /^[+]?[\d\s-]{8,20}$/;
+    if (!phoneRegex.test(trimmedPhone)) {
+      toast.error(t.enterPhoneErr);
+      return;
+    }
+
     setSaving(true);
     const id = crypto.randomUUID();
     
     try {
       const { error } = await supabase
         .from("customers")
-        .insert({ id, name: trimmed, phone: phone.trim() || null });
+        .insert({ id, name: trimmedName, phone: trimmedPhone });
         
         if (error) {
           setSaving(false);
@@ -327,7 +337,7 @@ function Builder() {
       }
     
     setSaving(false);
-    setCustomer({ id, name: trimmed });
+    setCustomer({ id, name: trimmedName });
     setGateOpen(false);
   }
 
