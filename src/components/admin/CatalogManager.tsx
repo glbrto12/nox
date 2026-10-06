@@ -74,7 +74,12 @@ export function CatalogManager() {
       const { error } = await supabase.from("catalog_items").insert({
         kind: tab,
         name: n,
-        category: tab === "design" ? category || STATIC_CATALOG.categories[0] || null : (tab === "garment" && tintable) ? "tintable" : null,
+        category:
+          tab === "design"
+            ? category || STATIC_CATALOG.categories[0] || null
+            : tab === "garment" && tintable
+              ? "tintable"
+              : null,
         hex: tab === "color" ? hex : null,
         image_url,
         back_image_url,
@@ -126,8 +131,8 @@ export function CatalogManager() {
       <div>
         <h2 className="text-lg">Builder settings</h2>
         <p className="text-xs text-muted-foreground">
-          Add your own designs, cuts, colors and options. They appear in the builder instantly,
-          next to the built-in ones.
+          Add your own designs, cuts, colors and options. They appear in the builder instantly, next
+          to the built-in ones.
         </p>
       </div>
 
@@ -152,7 +157,10 @@ export function CatalogManager() {
       <div className="flex items-center gap-3 rounded-md border border-border bg-surface-2 p-3">
         <div className="flex-1">
           <p className="text-sm font-medium">Show this menu on website</p>
-          <p className="text-xs text-muted-foreground">If disabled, the entire {TABS.find(t => t.kind === tab)?.label} section will be hidden from customers.</p>
+          <p className="text-xs text-muted-foreground">
+            If disabled, the entire {TABS.find((t) => t.kind === tab)?.label} section will be hidden
+            from customers.
+          </p>
         </div>
         <button
           onClick={async () => {
@@ -160,19 +168,25 @@ export function CatalogManager() {
             if (row) {
               await supabase.from("catalog_items").delete().eq("id", row.id);
             } else {
-              await supabase.from("catalog_items").insert({ kind: tab, name: "HIDE_ALL", active: true });
+              await supabase
+                .from("catalog_items")
+                .insert({ kind: tab, name: "HIDE_ALL", active: true });
             }
             refresh();
           }}
           className={cn(
             "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors",
-            !rows.data?.rows.find((r) => r.kind === tab && r.name === "HIDE_ALL") ? "bg-primary" : "bg-muted"
+            !rows.data?.rows.find((r) => r.kind === tab && r.name === "HIDE_ALL")
+              ? "bg-primary"
+              : "bg-muted",
           )}
         >
           <span
             className={cn(
               "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out",
-              !rows.data?.rows.find((r) => r.kind === tab && r.name === "HIDE_ALL") ? "translate-x-4" : "translate-x-0"
+              !rows.data?.rows.find((r) => r.kind === tab && r.name === "HIDE_ALL")
+                ? "translate-x-4"
+                : "translate-x-0",
             )}
           />
         </button>
@@ -216,12 +230,19 @@ export function CatalogManager() {
             />
           </div>
         )}
-        {(tab === "design" || tab === "garment" || tab === "fit" || tab === "closure" || tab === "pocket" || tab === "hood") && (
+        {(tab === "design" ||
+          tab === "garment" ||
+          tab === "fit" ||
+          tab === "closure" ||
+          tab === "pocket" ||
+          tab === "hood") && (
           <div className="space-y-2">
             <Label htmlFor="cat-front">
-              {tab === "design" ? "Design image (transparent PNG)" : 
-               tab === "garment" ? "Front image (transparent PNG)" : 
-               "Option image (optional)"}
+              {tab === "design"
+                ? "Design image (transparent PNG)"
+                : tab === "garment"
+                  ? "Front image (transparent PNG)"
+                  : "Option image (optional)"}
             </Label>
             <Input
               id="cat-front"
@@ -256,9 +277,11 @@ export function CatalogManager() {
               <span>Enable color tinting for this garment (تلوين الموديل)</span>
             </label>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              If checked, use a light grey garment image and the app will tint it to match the chosen color. 
-              <br/>
-              If unchecked, the original image will be used as-is without any coloring (useful for pre-colored images).
+              If checked, use a light grey garment image and the app will tint it to match the
+              chosen color.
+              <br />
+              If unchecked, the original image will be used as-is without any coloring (useful for
+              pre-colored images).
             </p>
           </div>
         )}
@@ -286,7 +309,10 @@ export function CatalogManager() {
                 className="size-12 rounded bg-silver/30 object-contain"
               />
             ) : r.hex ? (
-              <span className="size-10 rounded-full border border-border" style={{ backgroundColor: r.hex }} />
+              <span
+                className="size-10 rounded-full border border-border"
+                style={{ backgroundColor: r.hex }}
+              />
             ) : null}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm">{r.name}</p>

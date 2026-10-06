@@ -48,11 +48,41 @@ export type DesignOption = {
 
 export const DESIGNS: DesignOption[] = [
   { id: "minimal-nox", name: "NOX Mark", category: "Minimal", image: designMinimal, inkable: true },
-  { id: "senior-2026", name: "Semi Senior 2026", category: "Senior", image: designSenior, inkable: true },
-  { id: "college-26", name: "NOX University 26", category: "College", image: designCollege, inkable: true },
-  { id: "medical-doctor", name: "Future Doctor", category: "Medical", image: designMedical, inkable: true },
-  { id: "street-graffiti", name: "Street Graffiti", category: "Street", image: designStreet, inkable: true },
-  { id: "vintage-athletic", name: "NOX Athletic", category: "Vintage", image: designVintage, inkable: true },
+  {
+    id: "senior-2026",
+    name: "Semi Senior 2026",
+    category: "Senior",
+    image: designSenior,
+    inkable: true,
+  },
+  {
+    id: "college-26",
+    name: "NOX University 26",
+    category: "College",
+    image: designCollege,
+    inkable: true,
+  },
+  {
+    id: "medical-doctor",
+    name: "Future Doctor",
+    category: "Medical",
+    image: designMedical,
+    inkable: true,
+  },
+  {
+    id: "street-graffiti",
+    name: "Street Graffiti",
+    category: "Street",
+    image: designStreet,
+    inkable: true,
+  },
+  {
+    id: "vintage-athletic",
+    name: "NOX Athletic",
+    category: "Vintage",
+    image: designVintage,
+    inkable: true,
+  },
 ];
 
 export const DESIGN_CATEGORIES: string[] = [

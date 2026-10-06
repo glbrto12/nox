@@ -14,7 +14,8 @@ import {
   type DesignOption,
 } from "@/lib/nox-config";
 
-export type CatalogKind = "garment" | "design" | "color" | "fit" | "closure" | "size" | "category" | "pocket" | "hood";
+export type CatalogKind =
+  "garment" | "design" | "color" | "fit" | "closure" | "size" | "category" | "pocket" | "hood";
 
 export type CatalogRow = {
   id: string;
@@ -43,7 +44,7 @@ export type Catalog = {
 };
 
 export const STATIC_CATALOG: Catalog = {
-  garments: GARMENTS.map(g => ({ ...g, tintable: g.tintable ?? true })),
+  garments: GARMENTS.map((g) => ({ ...g, tintable: g.tintable ?? true })),
   designs: DESIGNS,
   colors: COLORS,
   fits: FITS.map((name) => ({ name, image: null })),
@@ -56,8 +57,18 @@ export const STATIC_CATALOG: Catalog = {
 
 export function isLightHex(hex: string) {
   const h = hex.replace("#", "");
-  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const n = parseInt(
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h,
+    16,
+  );
+  const r = (n >> 16) & 255,
+    g = (n >> 8) & 255,
+    b = n & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b > 160;
 }
 
@@ -65,7 +76,9 @@ export async function signPaths(paths: string[]) {
   const map = new Map<string, string>();
   const unique = [...new Set(paths.filter(Boolean))];
   if (!unique.length) return map;
-  const { data } = await supabase.storage.from("catalog").createSignedUrls(unique, 60 * 60 * 24 * 7);
+  const { data } = await supabase.storage
+    .from("catalog")
+    .createSignedUrls(unique, 60 * 60 * 24 * 7);
   data?.forEach((d) => d.signedUrl && d.path && map.set(d.path, d.signedUrl));
   return map;
 }
@@ -83,54 +96,70 @@ export function useCatalog() {
     queryKey: ["catalog"],
     queryFn: async (): Promise<Catalog> => {
       const rows = await fetchCatalogRows();
-      const urls = await signPaths(rows.flatMap((r) => [r.image_url ?? "", r.back_image_url ?? ""]));
-      const u = (p: string | null) => (p ? urls.get(p) ?? "" : "");
+      const urls = await signPaths(
+        rows.flatMap((r) => [r.image_url ?? "", r.back_image_url ?? ""]),
+      );
+      const u = (p: string | null) => (p ? (urls.get(p) ?? "") : "");
       const of = (k: CatalogKind) => rows.filter((r) => r.kind === k && r.name !== "HIDE_ALL");
       const isHidden = (k: CatalogKind) => rows.some((r) => r.kind === k && r.name === "HIDE_ALL");
 
       return {
-        garments: isHidden("garment") ? [] : [
-          ...STATIC_CATALOG.garments,
-          ...of("garment").map((r) => ({
-            key: r.name,
-            front: u(r.image_url),
-            back: u(r.back_image_url) || u(r.image_url),
-            tintable: r.category === "tintable",
-          })),
-        ],
-        designs: isHidden("design") ? [] : [
-          ...STATIC_CATALOG.designs,
-          ...of("design").map((r) => ({
-            id: r.id,
-            name: r.name,
-            category: (r.category ?? "Minimal") as DesignOption["category"],
-            image: u(r.image_url),
-          })),
-        ],
-        colors: isHidden("color") ? [] : [
-          ...STATIC_CATALOG.colors,
-          ...of("color").map((r) => ({
-            name: r.name,
-            hex: r.hex ?? "#000000",
-            lightInk: !isLightHex(r.hex ?? "#000000"),
-          })),
-        ],
-        fits: isHidden("fit") ? [] : [
-          ...STATIC_CATALOG.fits,
-          ...of("fit").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
-        ],
-        closures: isHidden("closure") ? [] : [
-          ...STATIC_CATALOG.closures,
-          ...of("closure").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
-        ],
-        pockets: isHidden("pocket") ? [] : [
-          ...STATIC_CATALOG.pockets,
-          ...of("pocket").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
-        ],
-        hoods: isHidden("hood") ? [] : [
-          ...STATIC_CATALOG.hoods,
-          ...of("hood").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
-        ],
+        garments: isHidden("garment")
+          ? []
+          : [
+              ...STATIC_CATALOG.garments,
+              ...of("garment").map((r) => ({
+                key: r.name,
+                front: u(r.image_url),
+                back: u(r.back_image_url) || u(r.image_url),
+                tintable: r.category === "tintable",
+              })),
+            ],
+        designs: isHidden("design")
+          ? []
+          : [
+              ...STATIC_CATALOG.designs,
+              ...of("design").map((r) => ({
+                id: r.id,
+                name: r.name,
+                category: (r.category ?? "Minimal") as DesignOption["category"],
+                image: u(r.image_url),
+              })),
+            ],
+        colors: isHidden("color")
+          ? []
+          : [
+              ...STATIC_CATALOG.colors,
+              ...of("color").map((r) => ({
+                name: r.name,
+                hex: r.hex ?? "#000000",
+                lightInk: !isLightHex(r.hex ?? "#000000"),
+              })),
+            ],
+        fits: isHidden("fit")
+          ? []
+          : [
+              ...STATIC_CATALOG.fits,
+              ...of("fit").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
+            ],
+        closures: isHidden("closure")
+          ? []
+          : [
+              ...STATIC_CATALOG.closures,
+              ...of("closure").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
+            ],
+        pockets: isHidden("pocket")
+          ? []
+          : [
+              ...STATIC_CATALOG.pockets,
+              ...of("pocket").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
+            ],
+        hoods: isHidden("hood")
+          ? []
+          : [
+              ...STATIC_CATALOG.hoods,
+              ...of("hood").map((r) => ({ name: r.name, image: u(r.image_url) || null })),
+            ],
         sizes: isHidden("size") ? [] : [...STATIC_CATALOG.sizes, ...of("size").map((r) => r.name)],
         categories: [...STATIC_CATALOG.categories, ...of("category").map((r) => r.name)],
       };

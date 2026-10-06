@@ -11,11 +11,7 @@ import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { STATIC_CATALOG, useCatalog } from "@/lib/catalog";
-import {
-  CUSTOM_COLOR,
-  DEFAULT_BUILD,
-  type Build,
-} from "@/lib/nox-config";
+import { CUSTOM_COLOR, DEFAULT_BUILD, type Build } from "@/lib/nox-config";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -102,14 +98,18 @@ function ImageOptionRow<T extends string>({
                 alt={o.name}
                 className={cn(
                   "size-14 rounded-lg border-2 bg-surface-2 object-contain p-1 transition-all",
-                  value === o.name ? "border-primary shadow-sm" : "border-border hover:border-silver/40"
+                  value === o.name
+                    ? "border-primary shadow-sm"
+                    : "border-border hover:border-silver/40",
                 )}
               />
             ) : (
               <div
                 className={cn(
                   "flex size-14 items-center justify-center rounded-lg border-2 bg-surface-2 p-1 text-[10px] text-muted-foreground transition-all",
-                  value === o.name ? "border-primary shadow-sm text-primary" : "border-border hover:border-silver/40"
+                  value === o.name
+                    ? "border-primary shadow-sm text-primary"
+                    : "border-border hover:border-silver/40",
                 )}
               >
                 {o.name}
@@ -118,7 +118,7 @@ function ImageOptionRow<T extends string>({
             <span
               className={cn(
                 "text-[11px]",
-                value === o.name ? "text-foreground font-medium" : "text-muted-foreground"
+                value === o.name ? "text-foreground font-medium" : "text-muted-foreground",
               )}
             >
               {o.name}
@@ -156,7 +156,7 @@ const TRANSLATIONS = {
     selectSize: "Select size",
     yourPiece: "Your piece",
     notes: "Notes (optional)",
-    notesPlaceholder: "Names on the sleeve, print size, anything we should know…",
+    notesPlaceholder: "Names on the sleeve, print size, unknownthing we should know…",
     refPhoto: "Reference photo (optional)",
     refDesc: "Have a hoodie you love? Upload a photo and we'll use it as a reference.",
     saveDesign: "Save Design",
@@ -316,7 +316,7 @@ function Builder() {
       toast.error(t.enterNameErr);
       return;
     }
-    
+
     const trimmedPhone = phone.trim();
     const phoneRegex = /^[+]?[\d\s-]{8,20}$/;
     if (!phoneRegex.test(trimmedPhone)) {
@@ -326,22 +326,22 @@ function Builder() {
 
     setSaving(true);
     const id = crypto.randomUUID();
-    
+
     try {
       const { error } = await supabase
         .from("customers")
         .insert({ id, name: trimmedName, phone: trimmedPhone });
-        
-        if (error) {
-          setSaving(false);
-          toast.error(t.saveErr);
-          return;
-        }
-      } catch (e: any) {
-        console.warn("Supabase not configured or request failed:", e.message);
-        toast.error(t.noDb);
+
+      if (error) {
+        setSaving(false);
+        toast.error(t.saveErr);
+        return;
       }
-    
+    } catch (e: unknown) {
+      console.warn("Supabase not configured or request failed:", e.message);
+      toast.error(t.noDb);
+    }
+
     setSaving(false);
     setCustomer({ id, name: trimmedName });
     setGateOpen(false);
@@ -351,7 +351,7 @@ function Builder() {
     if (!customer) return;
     setSubmitting(kind);
     let reference_image_path: string | null = null;
-    
+
     try {
       if (refFile) {
         if (refFile.size > 10 * 1024 * 1024) {
@@ -388,21 +388,19 @@ function Builder() {
         notes: notes.trim() || null,
         reference_image_path,
       });
-      
+
       if (error) {
         setSubmitting(null);
         toast.error(t.submitErr);
         return;
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.warn("Supabase not configured or request failed:", e.message);
       toast.error(t.previewMode);
     }
     setSubmitting(null);
     setDone(kind);
-    toast.success(
-      kind === "save" ? t.designSaved : t.orderSent,
-    );
+    toast.success(kind === "save" ? t.designSaved : t.orderSent);
 
     if (kind === "order") {
       const colorValue = build.color === CUSTOM_COLOR ? build.custom_color : build.color;
@@ -415,9 +413,9 @@ function Builder() {
 المقاس: ${build.size}
 اللون: ${colorValue}
 ملاحظات: ${notes.trim() || "لا يوجد"}`;
-      
+
       const whatsappUrl = `https://wa.me/201000000000?text=${encodeURIComponent(msg)}`;
-      window.open(whatsappUrl, '_blank');
+      window.open(whatsappUrl, "_blank");
     }
   }
 
@@ -426,13 +424,25 @@ function Builder() {
       {/* Intro Animation */}
       {showIntro && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background text-foreground transition-opacity duration-1000">
-          <h1 className="animate-pulse text-5xl font-light tracking-[0.3em] text-center px-4 leading-relaxed">NOX</h1>
-          <div className="flex items-center gap-4 mt-8 opacity-80" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <h1 className="animate-pulse text-5xl font-light tracking-[0.3em] text-center px-4 leading-relaxed">
+            NOX
+          </h1>
+          <div
+            className="flex items-center gap-4 mt-8 opacity-80"
+            dir={lang === "ar" ? "rtl" : "ltr"}
+          >
             <div className="size-12 rounded-full overflow-hidden bg-white shrink-0 shadow-lg">
-              <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+              <img
+                src="/logo.png"
+                alt="Suez Med Logo"
+                className="w-full h-full object-contain"
+                onError={(e) => (e.currentTarget.style.display = "none")}
+              />
             </div>
             <div className="text-start">
-              <p className="font-display text-sm tracking-widest uppercase opacity-70">× {t.introUni}</p>
+              <p className="font-display text-sm tracking-widest uppercase opacity-70">
+                × {t.introUni}
+              </p>
               <p className="text-lg tracking-wider text-primary font-medium">{t.introFac} '27</p>
             </div>
           </div>
@@ -450,14 +460,17 @@ function Builder() {
               <p className="font-display text-3xl tracking-[0.3em]">NOX</p>
               <span className="text-muted-foreground text-sm opacity-50">×</span>
               <div className="size-12 rounded-full overflow-hidden border border-border/50 bg-white">
-                <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+                <img
+                  src="/logo.png"
+                  alt="Suez Med Logo"
+                  className="w-full h-full object-contain"
+                  onError={(e) => (e.currentTarget.style.display = "none")}
+                />
               </div>
             </div>
             <p className="nox-eyebrow">Atelier</p>
             <h2 className="text-2xl font-bold">{t.createTitle}</h2>
-            <p className="pt-1 text-sm text-muted-foreground">
-              {t.createSub}
-            </p>
+            <p className="pt-1 text-sm text-muted-foreground">{t.createSub}</p>
           </div>
           <div className="space-y-4 pt-4">
             <div className="space-y-2">
@@ -495,12 +508,15 @@ function Builder() {
       </Dialog>
 
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6" dir={lang === "ar" ? "rtl" : "ltr"}>
+        <div
+          className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6"
+          dir={lang === "ar" ? "rtl" : "ltr"}
+        >
           <div className="flex items-center gap-4">
             <div className="min-w-0">
-              <p 
-                className="font-display text-2xl leading-none tracking-[0.3em] cursor-pointer" 
-                onDoubleClick={() => window.location.href = '/auth'}
+              <p
+                className="font-display text-2xl leading-none tracking-[0.3em] cursor-pointer"
+                onDoubleClick={() => (window.location.href = "/auth")}
               >
                 {t.headerTitle}
               </p>
@@ -511,18 +527,25 @@ function Builder() {
             <div className="h-8 w-px bg-border mx-2"></div>
             <div className="flex items-center gap-3">
               <div className="size-8 rounded-full overflow-hidden bg-white shrink-0 shadow-sm border border-border/50">
-                <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+                <img
+                  src="/logo.png"
+                  alt="Suez Med Logo"
+                  className="w-full h-full object-contain"
+                  onError={(e) => (e.currentTarget.style.display = "none")}
+                />
               </div>
               <div className="hidden sm:block text-start">
                 <p className="text-xs font-medium">{t.introFac}</p>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Class of 2027</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                  Class of 2027
+                </p>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <a 
-              href="https://www.instagram.com/nox.semi.senior/?hl=ar" 
-              target="_blank" 
+            <a
+              href="https://www.instagram.com/nox.semi.senior/?hl=ar"
+              target="_blank"
               rel="noreferrer"
               className="text-muted-foreground hover:text-foreground transition-colors"
               aria-label="Instagram"
@@ -539,7 +562,10 @@ function Builder() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_1fr]" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <main
+        className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_1fr]"
+        dir={lang === "ar" ? "rtl" : "ltr"}
+      >
         {/* Stage */}
         <section className="lg:sticky lg:top-24 lg:self-start">
           <div className="nox-panel nox-stage overflow-hidden p-4">
@@ -552,9 +578,7 @@ function Builder() {
                     onClick={() => setView(v)}
                     className={cn(
                       "rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition-colors",
-                      view === v
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground",
+                      view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground",
                     )}
                   >
                     {t[v]}
@@ -600,37 +624,43 @@ function Builder() {
             <h2 className="text-xl">{t.silhouette}</h2>
             <OptionRow
               label={t.style}
-              options={catalog.garments.map(g => g.key as any)}
+              options={catalog.garments.map((g) => g.key as unknown)}
               value={build.hoodie_type}
               onChange={(v) => set("hoodie_type", v)}
             />
             <OptionRow
               label={t.fit}
-              options={catalog.fits.map(f => f.name as any)}
+              options={catalog.fits.map((f) => f.name as unknown)}
               value={build.fit}
               onChange={(v) => set("fit", v)}
             />
-            {catalog.fits.find(f => f.name === build.fit)?.image && (
+            {catalog.fits.find((f) => f.name === build.fit)?.image && (
               <div className="mt-2 flex flex-col items-center rounded-md border border-border bg-surface-2 p-3">
-                <img src={catalog.fits.find(f => f.name === build.fit)!.image!} alt={build.fit} className="h-32 w-auto object-contain" />
-                <span className="mt-2 text-[10px] text-muted-foreground uppercase tracking-wider">{build.fit} Example</span>
+                <img
+                  src={catalog.fits.find((f) => f.name === build.fit)!.image!}
+                  alt={build.fit}
+                  className="h-32 w-auto object-contain"
+                />
+                <span className="mt-2 text-[10px] text-muted-foreground uppercase tracking-wider">
+                  {build.fit} Example
+                </span>
               </div>
             )}
             <OptionRow
               label={t.closure}
-              options={catalog.closures.map(c => c.name as any)}
+              options={catalog.closures.map((c) => c.name as unknown)}
               value={build.closure}
               onChange={(v) => set("closure", v)}
             />
             <OptionRow
               label={t.pocket}
-              options={catalog.pockets.map(p => p.name as any)}
+              options={catalog.pockets.map((p) => p.name as unknown)}
               value={build.pocket}
               onChange={(v) => set("pocket", v)}
             />
             <OptionRow
               label={t.hood}
-              options={catalog.hoods.map(h => h.name as any)}
+              options={catalog.hoods.map((h) => h.name as unknown)}
               value={build.hood}
               onChange={(v) => set("hood", v)}
             />
@@ -649,9 +679,7 @@ function Builder() {
                   <span
                     className={cn(
                       "size-10 rounded-full border-2 transition-all",
-                      build.color === c.name
-                        ? "border-primary scale-105"
-                        : "border-border",
+                      build.color === c.name ? "border-primary scale-105" : "border-border",
                     )}
                     style={{ backgroundColor: c.hex }}
                   />
@@ -698,7 +726,6 @@ function Builder() {
               </label>
             </div>
           </div>
-
 
           <div className="nox-panel space-y-4 p-5">
             <h2 className="text-xl">{t.size}</h2>
@@ -756,7 +783,7 @@ function Builder() {
               {suggested && (
                 <div className="col-span-2 pt-2 text-center text-sm">
                   <span className="text-muted-foreground">{t.suggestSize} </span>
-                  <button 
+                  <button
                     onClick={() => set("size", suggested)}
                     className="font-bold text-primary underline decoration-primary/50 underline-offset-4 hover:decoration-primary"
                   >
@@ -768,7 +795,7 @@ function Builder() {
 
             <OptionRow
               label={t.selectSize}
-              options={catalog.sizes as any}
+              options={catalog.sizes as unknown}
               value={build.size}
               onChange={(v) => set("size", v)}
             />
@@ -783,7 +810,10 @@ function Builder() {
                 [t.closure, build.closure],
                 [t.pocket, build.pocket],
                 [t.hood, build.hood],
-                [t.colorway, build.color === CUSTOM_COLOR ? build.custom_color ?? t.custom : build.color],
+                [
+                  t.colorway,
+                  build.color === CUSTOM_COLOR ? (build.custom_color ?? t.custom) : build.color,
+                ],
                 [t.size, build.size],
               ].map(([k, v]) => (
                 <div key={k as string} className="flex min-w-0 flex-col">
@@ -812,9 +842,7 @@ function Builder() {
                 onChange={(e) => setRefFile(e.target.files?.[0] ?? null)}
                 className="bg-surface-2"
               />
-              <p className="text-xs text-muted-foreground">
-                {t.refDesc}
-              </p>
+              <p className="text-xs text-muted-foreground">{t.refDesc}</p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button
@@ -841,9 +869,7 @@ function Builder() {
             </div>
             {done && (
               <p className="text-xs text-muted-foreground">
-                {done === "order"
-                  ? t.successOrder
-                  : t.successSave}
+                {done === "order" ? t.successOrder : t.successSave}
               </p>
             )}
           </div>

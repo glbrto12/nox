@@ -218,7 +218,7 @@ function AdminPage() {
       const formattedData = await Promise.all(
         rows.map(async (r) => {
           const c = customerMap.get(r.customer_id);
-          
+
           let photoLink = "No Photo";
           if (r.reference_image_path) {
             const { data } = await supabase.storage
@@ -232,23 +232,23 @@ function AdminPage() {
           return {
             "Customer Name": c?.name ?? "Unknown",
             "Phone Number": c?.phone || "—",
-            "Style": r.hoodie_type,
-            "Fit": r.fit,
-            "Closure": r.closure,
-            "Pocket": r.pocket,
-            "Hood": r.hood,
-            "Color": r.custom_color ? `Custom (${r.custom_color})` : r.color,
-            "Size": r.size,
-            "Notes": r.notes || "",
+            Style: r.hoodie_type,
+            Fit: r.fit,
+            Closure: r.closure,
+            Pocket: r.pocket,
+            Hood: r.hood,
+            Color: r.custom_color ? `Custom (${r.custom_color})` : r.color,
+            Size: r.size,
+            Notes: r.notes || "",
             "Photo Link": photoLink,
-            "Type": r.saved_only ? "Saved" : "Order Request",
-            "Date": fmt(r.created_at),
+            Type: r.saved_only ? "Saved" : "Order Request",
+            Date: fmt(r.created_at),
           };
-        })
+        }),
       );
 
       const worksheet = XLSX.utils.json_to_sheet(formattedData);
-      
+
       // Post-process the worksheet to add HYPERLINK formula for photos
       const range = XLSX.utils.decode_range(worksheet["!ref"]!);
       for (let R = range.s.r + 1; R <= range.e.r; ++R) {
@@ -281,40 +281,39 @@ function AdminPage() {
         { wch: 15 }, // Date
       ];
 
-    // Styling configuration
-    const headerStyle = {
-      font: { bold: true, color: { rgb: "FFFFFF" }, sz: 12 },
-      fill: { fgColor: { rgb: "141414" } }, // NOX black
-      alignment: { horizontal: "center", vertical: "center", wrapText: true },
-      border: {
-        top: { style: "thin", color: { rgb: "555555" } },
-        bottom: { style: "thin", color: { rgb: "555555" } },
-        left: { style: "thin", color: { rgb: "555555" } },
-        right: { style: "thin", color: { rgb: "555555" } },
-      },
-    };
+      // Styling configuration
+      const headerStyle = {
+        font: { bold: true, color: { rgb: "FFFFFF" }, sz: 12 },
+        fill: { fgColor: { rgb: "141414" } }, // NOX black
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: {
+          top: { style: "thin", color: { rgb: "555555" } },
+          bottom: { style: "thin", color: { rgb: "555555" } },
+          left: { style: "thin", color: { rgb: "555555" } },
+          right: { style: "thin", color: { rgb: "555555" } },
+        },
+      };
 
-    const dataStyle = {
-      font: { sz: 11, color: { rgb: "333333" } },
-      alignment: { horizontal: "center", vertical: "center", wrapText: true },
-      border: {
-        bottom: { style: "thin", color: { rgb: "EEEEEE" } },
-        left: { style: "thin", color: { rgb: "EEEEEE" } },
-        right: { style: "thin", color: { rgb: "EEEEEE" } },
-      },
-    };
+      const dataStyle = {
+        font: { sz: 11, color: { rgb: "333333" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: {
+          bottom: { style: "thin", color: { rgb: "EEEEEE" } },
+          left: { style: "thin", color: { rgb: "EEEEEE" } },
+          right: { style: "thin", color: { rgb: "EEEEEE" } },
+        },
+      };
 
-    const keys = Object.keys(worksheet);
-    keys.forEach((key) => {
-      if (key.startsWith("!")) return; // Skip special keys like !ref, !cols
-      const isHeader = key.replace(/[a-zA-Z]/g, "") === "1"; // Row 1 is header
-      worksheet[key].s = isHeader ? headerStyle : dataStyle;
-    });
+      const keys = Object.keys(worksheet);
+      keys.forEach((key) => {
+        if (key.startsWith("!")) return; // Skip special keys like !ref, !cols
+        const isHeader = key.replace(/[a-zA-Z]/g, "") === "1"; // Row 1 is header
+        worksheet[key].s = isHeader ? headerStyle : dataStyle;
+      });
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Design Requests");
-    XLSX.writeFile(workbook, "NOX_Design_Requests.xlsx");
-    
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Design Requests");
+      XLSX.writeFile(workbook, "NOX_Design_Requests.xlsx");
     } catch (err) {
       console.error("Export error:", err);
     } finally {
@@ -412,8 +411,18 @@ function AdminPage() {
               <h2 className="text-lg">Design requests</h2>
               <span className="text-xs text-muted-foreground">{rows.length} total</span>
             </div>
-            <Button size="sm" variant="secondary" onClick={exportToExcel} disabled={isExporting} className="h-8 gap-1.5 text-xs">
-              {isExporting ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={exportToExcel}
+              disabled={isExporting}
+              className="h-8 gap-1.5 text-xs"
+            >
+              {isExporting ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Download className="size-3.5" />
+              )}
               {isExporting ? "Exporting..." : "Export to Excel"}
             </Button>
           </div>
@@ -464,7 +473,10 @@ function AdminPage() {
                       )}
                     </td>
                     <td className="px-3 py-2">{r.size}</td>
-                    <td className="max-w-64 truncate px-3 py-2 text-muted-foreground" title={r.notes ?? ""}>
+                    <td
+                      className="max-w-64 truncate px-3 py-2 text-muted-foreground"
+                      title={r.notes ?? ""}
+                    >
                       {r.notes || "—"}
                     </td>
                     <td className="px-3 py-2">
