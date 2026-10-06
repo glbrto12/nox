@@ -133,14 +133,14 @@ function ImageOptionRow<T extends string>({
 const TRANSLATIONS = {
   en: {
     welcome: "Welcome",
-    createTitle: "Suez Med '27 Hoodie",
-    createSub: "Faculty of Medicine, Suez University. Tell us who we're designing for.",
+    createTitle: "Create Your NOX Hoodie",
+    createSub: "Tell us who we're designing for, then start building your piece.",
     fullName: "Full name",
     phone: "Phone number",
     startDesigning: "Start Designing",
     designingFor: "Designing for",
-    assistant: "Class of 2027 Design Assistant",
-    headerTitle: "Suez Medicine",
+    assistant: "Hoodie design assistant",
+    headerTitle: "NOX",
     introUni: "Suez University",
     introFac: "Faculty of Medicine",
     langSwitch: "عربي",
@@ -184,14 +184,14 @@ const TRANSLATIONS = {
   },
   ar: {
     welcome: "مرحباً بكم",
-    createTitle: "هودي طب السويس دفعة 2027",
-    createSub: "كلية الطب جامعة السويس. سجل بياناتك وابدأ تصميم الهودي بتاعك.",
+    createTitle: "صمم هودي نوكس الخاص بك",
+    createSub: "قل لنا بتصمم لمين، وابدأ في بناء قطعتك.",
     fullName: "الاسم بالكامل",
     phone: "رقم الهاتف",
     startDesigning: "ابدأ التصميم",
     designingFor: "تصميم لـ",
-    assistant: "مساعد تصميم دفعة 2027",
-    headerTitle: "كلية طب السويس",
+    assistant: "مساعد تصميم الهودي",
+    headerTitle: "NOX",
     introUni: "جامعة السويس",
     introFac: "كلية الطب",
     langSwitch: "English",
@@ -411,9 +411,16 @@ function Builder() {
       {/* Intro Animation */}
       {showIntro && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background text-foreground transition-opacity duration-1000">
-          <h1 className="animate-pulse text-3xl font-light tracking-widest text-center px-4 leading-relaxed">{t.welcome}</h1>
-          <p className="mt-4 font-display text-xl tracking-[0.2em] opacity-80 text-center px-4">{t.introUni}<br/>{t.introFac}</p>
-          <p className="mt-2 text-primary font-bold text-lg tracking-widest">2027</p>
+          <h1 className="animate-pulse text-5xl font-light tracking-[0.3em] text-center px-4 leading-relaxed">NOX</h1>
+          <div className="flex items-center gap-4 mt-8 opacity-80" dir={lang === "ar" ? "rtl" : "ltr"}>
+            <div className="size-12 rounded-full overflow-hidden bg-white shrink-0 shadow-lg">
+              <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+            </div>
+            <div className="text-start">
+              <p className="font-display text-sm tracking-widest uppercase opacity-70">× {t.introUni}</p>
+              <p className="text-lg tracking-wider text-primary font-medium">{t.introFac} '27</p>
+            </div>
+          </div>
         </div>
       )}
 
@@ -424,11 +431,14 @@ function Builder() {
           dir={lang === "ar" ? "rtl" : "ltr"}
         >
           <div className="space-y-1 text-center flex flex-col items-center">
-            {/* Logo placeholder, the user can replace src with actual logo later */}
-            <div className="size-20 mb-2 rounded-full overflow-hidden border-2 border-border/50 p-1 bg-white">
-              <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <p className="font-display text-3xl tracking-[0.3em]">NOX</p>
+              <span className="text-muted-foreground text-sm opacity-50">×</span>
+              <div className="size-12 rounded-full overflow-hidden border border-border/50 bg-white">
+                <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+              </div>
             </div>
-            <p className="nox-eyebrow">Class of 2027</p>
+            <p className="nox-eyebrow">Atelier</p>
             <h2 className="text-2xl font-bold">{t.createTitle}</h2>
             <p className="pt-1 text-sm text-muted-foreground">
               {t.createSub}
@@ -470,14 +480,11 @@ function Builder() {
       </Dialog>
 
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6" dir={lang === "ar" ? "rtl" : "ltr"}>
-          <div className="min-w-0 flex-1 flex items-center gap-3">
-            <div className="size-8 rounded-full overflow-hidden border border-border/50 bg-white shrink-0">
-              <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
-            </div>
-            <div>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <div className="flex items-center gap-4">
+            <div className="min-w-0">
               <p 
-                className="font-display text-lg leading-none tracking-[0.05em] cursor-pointer" 
+                className="font-display text-2xl leading-none tracking-[0.3em] cursor-pointer" 
                 onDoubleClick={() => window.location.href = '/auth'}
               >
                 {t.headerTitle}
@@ -485,6 +492,16 @@ function Builder() {
               <p className="truncate text-xs text-muted-foreground mt-1">
                 {customer ? `${t.designingFor} ${customer.name}` : t.assistant}
               </p>
+            </div>
+            <div className="h-8 w-px bg-border mx-2"></div>
+            <div className="flex items-center gap-3">
+              <div className="size-8 rounded-full overflow-hidden bg-white shrink-0 shadow-sm border border-border/50">
+                <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+              </div>
+              <div className="hidden sm:block text-start">
+                <p className="text-xs font-medium">{t.introFac}</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Class of 2027</p>
+              </div>
             </div>
           </div>
           <button
