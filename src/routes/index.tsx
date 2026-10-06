@@ -140,6 +140,9 @@ const TRANSLATIONS = {
     startDesigning: "Start Designing",
     designingFor: "Designing for",
     assistant: "Class of 2027 Design Assistant",
+    headerTitle: "Suez Medicine",
+    introUni: "Suez University",
+    introFac: "Faculty of Medicine",
     langSwitch: "عربي",
     silhouette: "Silhouette",
     style: "Style",
@@ -188,6 +191,9 @@ const TRANSLATIONS = {
     startDesigning: "ابدأ التصميم",
     designingFor: "تصميم لـ",
     assistant: "مساعد تصميم دفعة 2027",
+    headerTitle: "كلية طب السويس",
+    introUni: "جامعة السويس",
+    introFac: "كلية الطب",
     langSwitch: "English",
     silhouette: "الشكل الأساسي",
     style: "الموديل",
@@ -235,7 +241,7 @@ function Builder() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lang, setLang] = useState<"en" | "ar">("en");
+  const [lang, setLang] = useState<"en" | "ar">("ar");
   const [showIntro, setShowIntro] = useState(true);
 
   useEffect(() => {
@@ -406,7 +412,7 @@ function Builder() {
       {showIntro && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background text-foreground transition-opacity duration-1000">
           <h1 className="animate-pulse text-3xl font-light tracking-widest text-center px-4 leading-relaxed">{t.welcome}</h1>
-          <p className="mt-4 font-display text-xl tracking-[0.2em] opacity-80 text-center px-4">Suez University<br/>Faculty of Medicine</p>
+          <p className="mt-4 font-display text-xl tracking-[0.2em] opacity-80 text-center px-4">{t.introUni}<br/>{t.introFac}</p>
           <p className="mt-2 text-primary font-bold text-lg tracking-widest">2027</p>
         </div>
       )}
@@ -471,10 +477,10 @@ function Builder() {
             </div>
             <div>
               <p 
-                className="font-display text-lg leading-none tracking-[0.1em] cursor-pointer" 
+                className="font-display text-lg leading-none tracking-[0.05em] cursor-pointer" 
                 onDoubleClick={() => window.location.href = '/auth'}
               >
-                Suez Med '27
+                {t.headerTitle}
               </p>
               <p className="truncate text-xs text-muted-foreground mt-1">
                 {customer ? `${t.designingFor} ${customer.name}` : t.assistant}
