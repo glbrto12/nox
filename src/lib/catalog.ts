@@ -15,7 +15,16 @@ import {
 } from "@/lib/nox-config";
 
 export type CatalogKind =
-  "garment" | "design" | "color" | "fit" | "closure" | "size" | "category" | "pocket" | "hood";
+  | "garment"
+  | "design"
+  | "color"
+  | "fit"
+  | "closure"
+  | "size"
+  | "category"
+  | "pocket"
+  | "hood"
+  | "whatsapp_number";
 
 export type CatalogRow = {
   id: string;
@@ -41,6 +50,7 @@ export type Catalog = {
   hoods: CatalogOption[];
   sizes: string[];
   categories: string[];
+  whatsappNumber: string;
 };
 
 export const STATIC_CATALOG: Catalog = {
@@ -53,6 +63,7 @@ export const STATIC_CATALOG: Catalog = {
   hoods: HOODS.map((name) => ({ name, image: null })),
   sizes: [...SIZES],
   categories: [...DESIGN_CATEGORIES],
+  whatsappNumber: "201000000000",
 };
 
 export function isLightHex(hex: string) {
@@ -162,6 +173,7 @@ export function useCatalog() {
             ],
         sizes: isHidden("size") ? [] : [...STATIC_CATALOG.sizes, ...of("size").map((r) => r.name)],
         categories: [...STATIC_CATALOG.categories, ...of("category").map((r) => r.name)],
+        whatsappNumber: of("whatsapp_number")[0]?.name ?? STATIC_CATALOG.whatsappNumber,
       };
     },
     staleTime: 60_000,

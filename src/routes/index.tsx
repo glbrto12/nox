@@ -414,7 +414,8 @@ function Builder() {
 اللون: ${colorValue}
 ملاحظات: ${notes.trim() || "لا يوجد"}`;
 
-      const whatsappUrl = `https://wa.me/201000000000?text=${encodeURIComponent(msg)}`;
+      const phoneStr = catalog.whatsappNumber.replace(/[^0-9]/g, "");
+      const whatsappUrl = `https://wa.me/${phoneStr}?text=${encodeURIComponent(msg)}`;
       window.open(whatsappUrl, "_blank");
     }
   }

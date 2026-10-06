@@ -13,9 +13,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2, Save } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { CatalogManager } from "@/components/admin/CatalogManager";
 
@@ -162,6 +165,81 @@ function ChartCard({
         )}
       </div>
     </div>
+  );
+}
+
+function StoreSettings() {
+  const qc = useQueryClient();
+  const [number, setNumber] = useState("");
+
+  const rows = useQuery({
+    queryKey: ["whatsapp-setting"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("catalog_items")
+        .select("*")
+        .eq("kind", "whatsapp_number");
+      if (error) throw error;
+      if (data && data.length > 0) {
+        setNumber(data[0].name);
+      }
+      return data ?? [];
+    },
+  });
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const n = number.trim();
+      if (!n) throw new Error("Enter a WhatsApp number");
+
+      const existing = rows.data?.[0];
+      if (existing) {
+        const { error } = await supabase
+          .from("catalog_items")
+          .update({ name: n })
+          .eq("id", existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("catalog_items")
+          .insert({ kind: "whatsapp_number", name: n, active: true });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success("WhatsApp number saved.");
+      qc.invalidateQueries({ queryKey: ["whatsapp-setting"] });
+      qc.invalidateQueries({ queryKey: ["catalog"] });
+      qc.invalidateQueries({ queryKey: ["catalog-admin"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <section className="nox-panel space-y-4 p-5">
+      <div>
+        <h2 className="text-lg">Store Settings</h2>
+        <p className="text-xs text-muted-foreground">
+          Configure general store settings like your WhatsApp contact number.
+        </p>
+      </div>
+      <div className="flex max-w-sm items-end gap-3">
+        <div className="flex-1 space-y-2">
+          <Label htmlFor="whatsapp">WhatsApp Number (e.g. 20100...)</Label>
+          <Input
+            id="whatsapp"
+            placeholder="201000000000"
+            value={number}
+            onChange={(e) => setNumber(e.target.value)}
+            className="bg-surface-2"
+          />
+        </div>
+        <Button onClick={() => save.mutate()} disabled={save.isPending}>
+          {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}
+          Save
+        </Button>
+      </div>
+    </section>
   );
 }
 
@@ -350,6 +428,8 @@ function AdminPage() {
             You don't have admin access to this data yet.
           </p>
         )}
+
+        <StoreSettings />
 
         <CatalogManager />
 
