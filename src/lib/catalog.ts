@@ -31,7 +31,7 @@ export type CatalogRow = {
 export type CatalogOption = { name: string; image: string | null };
 
 export type Catalog = {
-  garments: { key: string; front: string; back: string }[];
+  garments: { key: string; front: string; back: string; tintable: boolean }[];
   designs: DesignOption[];
   colors: ColorOption[];
   fits: CatalogOption[];
@@ -90,11 +90,12 @@ export function useCatalog() {
 
       return {
         garments: isHidden("garment") ? [] : [
-          ...STATIC_CATALOG.garments,
+          ...STATIC_CATALOG.garments.map(g => ({ ...g, tintable: g.tintable ?? true })),
           ...of("garment").map((r) => ({
             key: r.name,
             front: u(r.image_url),
             back: u(r.back_image_url) || u(r.image_url),
+            tintable: r.category === "tintable",
           })),
         ],
         designs: isHidden("design") ? [] : [

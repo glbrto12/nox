@@ -46,6 +46,7 @@ export function CatalogManager() {
   const [hex, setHex] = useState("#6b4f3a");
   const [front, setFront] = useState<File | null>(null);
   const [back, setBack] = useState<File | null>(null);
+  const [tintable, setTintable] = useState(true);
   const [formKey, setFormKey] = useState(0);
 
   const rows = useQuery({
@@ -73,7 +74,7 @@ export function CatalogManager() {
       const { error } = await supabase.from("catalog_items").insert({
         kind: tab,
         name: n,
-        category: tab === "design" ? category || STATIC_CATALOG.categories[0] || null : null,
+        category: tab === "design" ? category || STATIC_CATALOG.categories[0] || null : (tab === "garment" && tintable) ? "tintable" : null,
         hex: tab === "color" ? hex : null,
         image_url,
         back_image_url,
@@ -85,6 +86,7 @@ export function CatalogManager() {
       setName("");
       setFront(null);
       setBack(null);
+      setTintable(true);
       setFormKey((k) => k + 1);
       refresh();
     },
@@ -243,10 +245,22 @@ export function CatalogManager() {
           </div>
         )}
         {tab === "garment" && (
-          <p className="text-xs text-muted-foreground sm:col-span-2">
-            Tip: use a light grey garment on a transparent background so colorways tint it
-            correctly.
-          </p>
+          <div className="space-y-2 sm:col-span-2 mt-2">
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={tintable}
+                onChange={(e) => setTintable(e.target.checked)}
+                className="size-4"
+              />
+              <span>Enable color tinting for this garment (تلوين الموديل)</span>
+            </label>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              If checked, use a light grey garment image and the app will tint it to match the chosen color. 
+              <br/>
+              If unchecked, the original image will be used as-is without any coloring (useful for pre-colored images).
+            </p>
+          </div>
         )}
         <div className="sm:col-span-2">
           <Button onClick={() => add.mutate()} disabled={add.isPending}>

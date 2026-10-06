@@ -19,7 +19,9 @@ export function GarmentPreview({ build, view, catalog = STATIC_CATALOG, classNam
     );
   }
   const src = view === "front" ? garment.front : garment.back;
-  const hex = build.color === "Custom" ? build.custom_color : catalog.colors.find((c) => c.name === build.color)?.hex;
+  const hex = garment.tintable
+    ? (build.color === "Custom" ? build.custom_color : catalog.colors.find((c) => c.name === build.color)?.hex)
+    : null;
 
   return (
     <div

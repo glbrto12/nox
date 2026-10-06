@@ -15,7 +15,7 @@ import designVintage from "@/assets/design-vintage.png";
 
 export type GarmentKey = string;
 
-export const GARMENTS: { key: GarmentKey; front: string; back: string }[] = [];
+export const GARMENTS: { key: GarmentKey; front: string; back: string; tintable?: boolean }[] = [];
 
 export const FITS = ["Oversized Fit", "Classic Fit", "Boxy Fit", "V-Neck"] as const;
 export const CLOSURES = ["No Zip", "Half Zip", "Full Zip"] as const;
