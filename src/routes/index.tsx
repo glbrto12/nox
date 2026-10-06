@@ -414,7 +414,10 @@ function Builder() {
 اللون: ${colorValue}
 ملاحظات: ${notes.trim() || "لا يوجد"}`;
 
-      const phoneStr = catalog.whatsappNumber.replace(/[^0-9]/g, "");
+      let phoneStr = catalog.whatsappNumber.replace(/[^0-9]/g, "");
+      if (phoneStr.startsWith("01")) {
+        phoneStr = "2" + phoneStr;
+      }
       const whatsappUrl = `https://wa.me/${phoneStr}?text=${encodeURIComponent(msg)}`;
       window.open(whatsappUrl, "_blank");
     }
