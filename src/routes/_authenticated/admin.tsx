@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download, Loader2, Save } from "lucide-react";
+import { Download, Loader2, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -273,6 +273,38 @@ function AdminPage() {
     },
   });
 
+  const resetData = useMutation({
+    mutationFn: async () => {
+      if (
+        !confirm(
+          "Are you sure you want to delete ALL customers and design requests? This cannot be undone.",
+        )
+      ) {
+        throw new Error("Cancelled");
+      }
+      // Delete design_requests first due to foreign key
+      const { error: err1 } = await supabase
+        .from("design_requests")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000");
+      if (err1) throw err1;
+
+      const { error: err2 } = await supabase
+        .from("customers")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000");
+      if (err2) throw err2;
+    },
+    onSuccess: () => {
+      toast.success("All test data has been deleted.");
+      qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["design_requests"] });
+    },
+    onError: (e: Error) => {
+      if (e.message !== "Cancelled") toast.error(e.message);
+    },
+  });
+
   const toggleCompleted = useMutation({
     mutationFn: async (c: Customer) => {
       const { error } = await supabase
@@ -429,6 +461,23 @@ function AdminPage() {
             You don't have admin access to this data yet.
           </p>
         )}
+
+        <div className="flex justify-end">
+          <Button
+            variant="destructive"
+            size="sm"
+            className="gap-2"
+            onClick={() => resetData.mutate()}
+            disabled={resetData.isPending}
+          >
+            {resetData.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Trash2 className="size-4" />
+            )}
+            Reset Test Data
+          </Button>
+        </div>
 
         <StoreSettings />
 
