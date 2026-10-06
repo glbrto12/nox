@@ -43,7 +43,7 @@ export type Catalog = {
 };
 
 export const STATIC_CATALOG: Catalog = {
-  garments: GARMENTS,
+  garments: GARMENTS.map(g => ({ ...g, tintable: g.tintable ?? true })),
   designs: DESIGNS,
   colors: COLORS,
   fits: FITS.map((name) => ({ name, image: null })),
@@ -90,7 +90,7 @@ export function useCatalog() {
 
       return {
         garments: isHidden("garment") ? [] : [
-          ...STATIC_CATALOG.garments.map(g => ({ ...g, tintable: g.tintable ?? true })),
+          ...STATIC_CATALOG.garments,
           ...of("garment").map((r) => ({
             key: r.name,
             front: u(r.image_url),
