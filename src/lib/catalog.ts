@@ -111,7 +111,7 @@ export function useCatalog() {
         rows.flatMap((r) => [r.image_url ?? "", r.back_image_url ?? ""]),
       );
       const u = (p: string | null) => (p ? (urls.get(p) ?? "") : "");
-      const of = (k: CatalogKind) => rows.filter((r) => r.kind === k && r.name !== "HIDE_ALL");
+      const of = (k: CatalogKind) => rows.filter((r) => r.kind === k && r.name !== "HIDE_ALL" && !r.name.startsWith("SYS_"));
       const isHidden = (k: CatalogKind) => rows.some((r) => r.kind === k && r.name === "HIDE_ALL");
 
       return {
@@ -173,7 +173,7 @@ export function useCatalog() {
             ],
         sizes: isHidden("size") ? [] : [...STATIC_CATALOG.sizes, ...of("size").map((r) => r.name)],
         categories: [...STATIC_CATALOG.categories, ...of("category").map((r) => r.name)],
-        whatsappNumber: of("whatsapp_number")[0]?.name ?? STATIC_CATALOG.whatsappNumber,
+        whatsappNumber: rows.find(r => r.name === "SYS_WHATSAPP")?.hex ?? STATIC_CATALOG.whatsappNumber,
       };
     },
     staleTime: 60_000,

@@ -119,11 +119,11 @@ export function CatalogManager() {
     onSuccess: refresh,
   });
 
-  const list = (rows.data?.rows ?? []).filter((r) => r.kind === tab);
+  const list = (rows.data?.rows ?? []).filter((r) => r.kind === tab && !r.name.startsWith("SYS_"));
   const urls = rows.data?.urls;
   const categories = [
     ...STATIC_CATALOG.categories,
-    ...(rows.data?.rows ?? []).filter((r) => r.kind === "category").map((r) => r.name),
+    ...(rows.data?.rows ?? []).filter((r) => r.kind === "category" && !r.name.startsWith("SYS_")).map((r) => r.name),
   ];
 
   return (

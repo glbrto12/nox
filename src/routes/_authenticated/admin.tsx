@@ -178,10 +178,11 @@ function StoreSettings() {
       const { data, error } = await supabase
         .from("catalog_items")
         .select("*")
-        .eq("kind", "whatsapp_number");
+        .eq("kind", "category")
+        .eq("name", "SYS_WHATSAPP");
       if (error) throw error;
       if (data && data.length > 0) {
-        setNumber(data[0].name);
+        setNumber(data[0].hex || "");
       }
       return data ?? [];
     },
@@ -196,13 +197,13 @@ function StoreSettings() {
       if (existing) {
         const { error } = await supabase
           .from("catalog_items")
-          .update({ name: n })
+          .update({ hex: n })
           .eq("id", existing.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("catalog_items")
-          .insert({ kind: "whatsapp_number", name: n, active: true });
+          .insert({ kind: "category", name: "SYS_WHATSAPP", hex: n, active: true });
         if (error) throw error;
       }
     },
