@@ -19,6 +19,7 @@ export function GarmentPreview({ build, view, catalog = STATIC_CATALOG, classNam
     );
   }
   const src = view === "front" ? garment.front : garment.back;
+  const hex = build.color === "Custom" ? build.custom_color : catalog.colors.find((c) => c.name === build.color)?.hex;
 
   return (
     <div
@@ -31,6 +32,22 @@ export function GarmentPreview({ build, view, catalog = STATIC_CATALOG, classNam
         height={1024}
         className="absolute inset-0 h-full w-full object-contain"
       />
+      {hex && (
+        <div
+          className="absolute inset-0 h-full w-full mix-blend-multiply transition-colors duration-300"
+          style={{
+            backgroundColor: hex,
+            maskImage: `url(${src})`,
+            maskSize: "contain",
+            maskRepeat: "no-repeat",
+            maskPosition: "center",
+            WebkitMaskImage: `url(${src})`,
+            WebkitMaskSize: "contain",
+            WebkitMaskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+          }}
+        />
+      )}
     </div>
   );
 }

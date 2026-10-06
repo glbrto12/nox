@@ -398,12 +398,27 @@ function Builder() {
       console.warn("Supabase not configured or request failed:", e.message);
       toast.error(t.previewMode);
     }
-    
     setSubmitting(null);
     setDone(kind);
     toast.success(
       kind === "save" ? t.designSaved : t.orderSent,
     );
+
+    if (kind === "order") {
+      const colorValue = build.color === CUSTOM_COLOR ? build.custom_color : build.color;
+      const msg = `مرحباً NOX،
+طلب هودي جديد - طب السويس دفعة 2027:
+الاسم: ${customer.name}
+الموبايل: ${phone}
+الموديل: ${build.hoodie_type}
+القصة: ${build.fit}
+المقاس: ${build.size}
+اللون: ${colorValue}
+ملاحظات: ${notes.trim() || "لا يوجد"}`;
+      
+      const whatsappUrl = `https://wa.me/201000000000?text=${encodeURIComponent(msg)}`;
+      window.open(whatsappUrl, '_blank');
+    }
   }
 
   return (
