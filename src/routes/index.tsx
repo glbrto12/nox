@@ -20,13 +20,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "NOX — Build Your Hoodie" },
+      { title: "Suez Med '27 — Build Your Hoodie" },
       {
         name: "description",
         content:
-          "Design your own NOX hoodie: pick the silhouette, fit, colorway, print and size, then request your piece.",
+          "Design your own Suez University Faculty of Medicine hoodie: pick the silhouette, fit, colorway, print and size, then request your piece.",
       },
-      { property: "og:title", content: "NOX — Build Your Hoodie" },
+      { property: "og:title", content: "Suez Med '27 — Build Your Hoodie" },
       {
         property: "og:description",
         content:
@@ -133,13 +133,13 @@ function ImageOptionRow<T extends string>({
 const TRANSLATIONS = {
   en: {
     welcome: "Welcome",
-    createTitle: "Create Your NOX Hoodie",
-    createSub: "Tell us who we're designing for, then start building your piece.",
+    createTitle: "Suez Med '27 Hoodie",
+    createSub: "Faculty of Medicine, Suez University. Tell us who we're designing for.",
     fullName: "Full name",
     phone: "Phone number",
     startDesigning: "Start Designing",
     designingFor: "Designing for",
-    assistant: "Hoodie design assistant",
+    assistant: "Class of 2027 Design Assistant",
     langSwitch: "عربي",
     silhouette: "Silhouette",
     style: "Style",
@@ -180,14 +180,14 @@ const TRANSLATIONS = {
     female: "Female",
   },
   ar: {
-    welcome: "مرحباً",
-    createTitle: "صمم هودي نوكس الخاص بك",
-    createSub: "قل لنا بتصمم لمين، وابدأ في بناء قطعتك.",
+    welcome: "مرحباً بكم",
+    createTitle: "هودي طب السويس دفعة 2027",
+    createSub: "كلية الطب جامعة السويس. سجل بياناتك وابدأ تصميم الهودي بتاعك.",
     fullName: "الاسم بالكامل",
     phone: "رقم الهاتف",
     startDesigning: "ابدأ التصميم",
     designingFor: "تصميم لـ",
-    assistant: "مساعد تصميم الهودي",
+    assistant: "مساعد تصميم دفعة 2027",
     langSwitch: "English",
     silhouette: "الشكل الأساسي",
     style: "الموديل",
@@ -405,8 +405,9 @@ function Builder() {
       {/* Intro Animation */}
       {showIntro && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background text-foreground transition-opacity duration-1000">
-          <h1 className="animate-pulse text-4xl font-light tracking-widest">{t.welcome}</h1>
-          <p className="mt-4 font-display text-2xl tracking-[0.3em] opacity-80">NOX</p>
+          <h1 className="animate-pulse text-3xl font-light tracking-widest text-center px-4 leading-relaxed">{t.welcome}</h1>
+          <p className="mt-4 font-display text-xl tracking-[0.2em] opacity-80 text-center px-4">Suez University<br/>Faculty of Medicine</p>
+          <p className="mt-2 text-primary font-bold text-lg tracking-widest">2027</p>
         </div>
       )}
 
@@ -416,9 +417,13 @@ function Builder() {
           className="max-w-md border-border bg-surface shadow-panel"
           dir={lang === "ar" ? "rtl" : "ltr"}
         >
-          <div className="space-y-1 text-center">
-            <p className="nox-eyebrow">NOX Atelier</p>
-            <h2 className="text-3xl">{t.createTitle}</h2>
+          <div className="space-y-1 text-center flex flex-col items-center">
+            {/* Logo placeholder, the user can replace src with actual logo later */}
+            <div className="size-20 mb-2 rounded-full overflow-hidden border-2 border-border/50 p-1 bg-white">
+              <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+            </div>
+            <p className="nox-eyebrow">Class of 2027</p>
+            <h2 className="text-2xl font-bold">{t.createTitle}</h2>
             <p className="pt-1 text-sm text-muted-foreground">
               {t.createSub}
             </p>
@@ -460,16 +465,21 @@ function Builder() {
 
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6" dir={lang === "ar" ? "rtl" : "ltr"}>
-          <div className="min-w-0 flex-1">
-            <p 
-              className="font-display text-2xl leading-none tracking-[0.3em] cursor-pointer" 
-              onDoubleClick={() => window.location.href = '/auth'}
-            >
-              NOX
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {customer ? `${t.designingFor} ${customer.name}` : t.assistant}
-            </p>
+          <div className="min-w-0 flex-1 flex items-center gap-3">
+            <div className="size-8 rounded-full overflow-hidden border border-border/50 bg-white shrink-0">
+              <img src="/logo.png" alt="Suez Med Logo" className="w-full h-full object-contain" onError={(e) => e.currentTarget.style.display = 'none'} />
+            </div>
+            <div>
+              <p 
+                className="font-display text-lg leading-none tracking-[0.1em] cursor-pointer" 
+                onDoubleClick={() => window.location.href = '/auth'}
+              >
+                Suez Med '27
+              </p>
+              <p className="truncate text-xs text-muted-foreground mt-1">
+                {customer ? `${t.designingFor} ${customer.name}` : t.assistant}
+              </p>
+            </div>
           </div>
           <button
             onClick={() => setLang(lang === "en" ? "ar" : "en")}
