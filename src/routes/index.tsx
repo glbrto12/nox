@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
-import { Maximize2, RotateCcw, Check, Loader2, Lock } from "lucide-react";
+import { Maximize2, RotateCcw, Check, Loader2, Lock, Instagram } from "lucide-react";
 import { toast } from "sonner";
 
 import { GarmentPreview } from "@/components/GarmentPreview";
@@ -504,12 +504,23 @@ function Builder() {
               </div>
             </div>
           </div>
-          <button
-            onClick={() => setLang(lang === "en" ? "ar" : "en")}
-            className="shrink-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t.langSwitch}
-          </button>
+          <div className="flex items-center gap-4">
+            <a 
+              href="https://www.instagram.com/nox.semi.senior/?hl=ar" 
+              target="_blank" 
+              rel="noreferrer"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Instagram"
+            >
+              <Instagram className="size-4" />
+            </a>
+            <button
+              onClick={() => setLang(lang === "en" ? "ar" : "en")}
+              className="shrink-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t.langSwitch}
+            </button>
+          </div>
         </div>
       </header>
 
